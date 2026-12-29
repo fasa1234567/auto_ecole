@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="guard.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاملو الرخصة - ساعات إضافية</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: #111827; padding: 20px; }
+    .container { max-width: 1150px; margin: 0 auto; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
+    h1 { margin: 0; font-size: 20px; color: #1e40af; }
+    body.dark-theme { background: #0f172a; color: #f8fafc; }
+    body.dark-theme .card { background: #1e293b; border-color: #334155; color: #f8fafc; }
+    body.dark-theme h1 { color: #60a5fa; }
+    body.dark-theme th { background: #0f172a; color: #e2e8f0; }
+    body.dark-theme td, body.dark-theme th { border-color: #334155; }
+    body.dark-theme input, body.dark-theme select { background: #0f172a; color: #f8fafc; border-color: #475569; }
+    body.dark-theme .back-arrow, body.dark-theme .btn-secondary { background: #334155; color: #f8fafc; }
+    body.dark-theme .phone-prefix { background: #0f172a; color: #e2e8f0; border-color: #475569; }
+    body.dark-theme .extra-slot-box { background: #0f172a; border-color: #334155; }
+    body.dark-theme .extra-slot-label { color: #60a5fa; }
+    body.dark-theme .custom-modal-box { background: #1e293b; color: #f8fafc; border-color: #334155; }
+    body.dark-theme .custom-modal-title { color: #60a5fa; }
+    body.dark-theme .custom-modal-msg { color: #e2e8f0; }
+    body.dark-theme .btn-modal-cancel { background: #334155; color: #f8fafc; }
+    .back-arrow { background: #e5e7eb; color: #111827; border: none; width: 40px; height: 40px; border-radius: 8px; font-size: 20px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .back-arrow:hover { background: #d1d5db; }
+    .form-rows { display: flex; flex-direction: column; gap: 12px; }
+    .row-top { display: grid; grid-template-columns: repeat(5, minmax(145px, 1fr)); gap: 12px; }
+    @media (max-width: 900px) { .row-top { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 13px; font-weight: 700; }
+    select, input { padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; background: #fff; color: #111827; width: 100%; }
+    select { font-weight: 600; cursor: pointer; }
+    .phone-wrap { display: flex; align-items: stretch; direction: ltr; }
+    .phone-prefix { display: inline-flex; align-items: center; padding: 0 10px; background: #f3f4f6; color: #111827; border: 1px solid #d1d5db; border-right: none; border-radius: 8px 0 0 8px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .phone-wrap input { border-radius: 0 8px 8px 0; text-align: left; }
+    .extra-slots-list { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+    .extra-slot-box { display: flex; flex-direction: column; gap: 8px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; }
+    .extra-slot-top { display: grid; grid-template-columns: 110px 1fr 1fr; gap: 10px; align-items: center; }
+    @media (max-width: 700px) { .extra-slot-top { grid-template-columns: 1fr; } }
+    .extra-slot-label { font-size: 12.5px; font-weight: 700; color: #1e40af; }
+    .slots-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .slot-btn { border: 1px solid #86efac; background: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .slot-btn:hover:not(:disabled) { background: #bbf7d0; }
+    .slot-btn.selected { background: #1e40af; border-color: #1e40af; color: #fff; }
+    .slot-btn.booked { background: #fee2e2; border-color: #fca5a5; color: #991b1b; opacity: 0.72; cursor: not-allowed; }
+    /* كالوندري متوسط ومرتّب بثلاث درجات */
+    .cal-panel {
+      width: min(540px, 100%);
+      margin: 0 auto 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+    }
+    body.dark-theme .cal-panel { background: #0f172a; border-color: #334155; }
+    .cal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .cal-nav { display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
+    .cal-nav button { border: 1px solid #cbd5e1; background: #fff; color: #0f172a; border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    body.dark-theme .cal-nav button { background: #1e293b; color: #f8fafc; border-color: #475569; }
+    .cal-legend { display: flex; gap: 8px; flex-wrap: wrap; font-size: 10.5px; font-weight: 700; }
+    .cal-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .cal-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .cal-dot.free { background: #16a34a; }
+    .cal-dot.partial { background: #eab308; }
+    .cal-dot.full { background: #dc2626; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; min-height: 220px; }
+    .cal-dow { text-align: center; font-size: 10px; font-weight: 700; color: #64748b; padding: 1px 0; }
+    .cal-day { min-height: 40px; padding: 4px 2px; border-radius: 7px; border: 1px solid transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-weight: 700; }
+    .cal-day.free { background: rgba(22, 163, 74, 0.18); color: #15803d; border-color: #16a34a; }
+    .cal-day.partial { background: rgba(234, 179, 8, 0.22); color: #a16207; border-color: #eab308; }
+    .cal-day.full { background: rgba(220, 38, 38, 0.20); color: #b91c1c; border-color: #dc2626; }
+    .cal-day.active-day { outline: 2px solid #1e40af; outline-offset: 1px; }
+    .cal-day-num { font-size: 11.5px; line-height: 1.1; }
+    .cal-day-sub { font-size: 9.5px; line-height: 1.05; opacity: 0.95; }
+    .form-actions { display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn-primary { background: #1e40af; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #e5e7eb; color: #111827; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-del { background: #fee2e2; color: #991b1b; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-del:hover { background: #fecaca; }
+    .btn-del-all { background: #dc2626; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-edit { background: #e0e7ff; color: #1e40af; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-edit:hover { background: #c7d2fe; }
+    .btn-archive { background: #dcfce7; color: #166534; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-archive:hover { background: #bbf7d0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: right; white-space: nowrap; }
+    html[dir="ltr"] th, html[dir="ltr"] td { text-align: left; }
+    th { background: #f9fafb; font-weight: 700; color: #374151; }
+    .actions { display: flex; gap: 7px; align-items: center; }
+    .badge-paid { background: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; display: inline-block; }
+    .badge-unpaid { background: #fef3c7; color: #92400e; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; display: inline-block; }
+    .custom-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; padding: 16px; }
+    .custom-modal-backdrop.open { display: flex; }
+    .custom-modal-box { width: min(400px, 100%); background: #ffffff; color: #111827; border: 1px solid #e5e7eb; border-radius: 16px; padding: 20px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); text-align: center; }
+    .custom-modal-title { margin: 0 0 8px; font-size: 17px; font-weight: 800; color: #1e40af; }
+    .custom-modal-msg { margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: #374151; }
+    .custom-modal-actions { display: flex; gap: 10px; justify-content: center; }
+    .custom-modal-actions button { min-width: 105px; border: none; border-radius: 9px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-modal-cancel { background: #e5e7eb; color: #111827; }
+    .btn-modal-confirm { background: #dc2626; color: #ffffff; }
+    .btn-modal-confirm:hover { background: #b91c1c; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="top">
+        <h1 id="pageTitle">حاملو الرخصة - شراء ساعات إضافية</h1>
+        <button type="button" class="back-arrow" id="backBtn" title="رجوع للصفحة الرئيسية" onclick="goBack()">←</button>
+      </div>
+      <form id="perfForm" onsubmit="saveHolder(event)">
+        <div class="form-rows">
+          <div class="row-top">
+            <div class="field"><label for="fullName" id="lblFullName">الاسم واللقب *</label><input type="text" id="fullName" required /></div>
+            <div class="field"><label for="phone" id="lblPhone">رقم الهاتف *</label><div class="phone-wrap"><span class="phone-prefix">+213</span><input type="tel" id="phone" inputmode="numeric" required placeholder="550123456" oninput="this.value = this.value.replace(/\D/g, '')" /></div></div>
+            <div class="field"><label for="category" id="lblCategory">الصنف</label><select id="category"><option value="B" id="optCatB">الصنف B</option><option value="A" id="optCatA">الصنف A</option><option value="C" id="optCatC">الصنف C</option></select></div>
+            <div class="field"><label for="hoursCount" id="lblHoursCount">عدد الساعات</label><select id="hoursCount" onchange="renderExtraSlots()"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div>
+            <div class="field"><label for="paymentStatus" id="lblPayment">حالة الدفع</label><select id="paymentStatus"><option value="" id="optEmptyPayment" selected></option><option value="paid" id="optPaid">قام بالدفع</option><option value="unpaid" id="optUnpaid">لم يقم بالدفع</option></select></div>
+          </div>
+          <div class="cal-panel">
+            <div class="cal-top">
+              <div class="cal-nav">
+                <button type="button" onclick="shiftCalendarMonth(-1)">‹</button>
+                <strong id="calMonthLabel"></strong>
+                <button type="button" onclick="shiftCalendarMonth(1)">›</button>
+              </div>
+              <div class="cal-legend">
+              <span><i class="cal-dot free"></i> <span id="calLegendFree">فارغ (0/12)</span></span>
+              <span><i class="cal-dot partial"></i> <span id="calLegendPartial">جزئي (1–11/12)</span></span>
+              <span><i class="cal-dot full"></i> <span id="calLegendFull">ممتلئ (12/12)</span></span>
+            </div>
+            </div>
+            <div class="cal-grid" id="perfCalendarGrid"></div>
+          </div>
+          <div id="extraSlotsContainer" class="extra-slots-list"></div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" id="saveBtn">حفظ</button>
+          <button type="button" class="btn-del-all" id="deleteAllBtn" onclick="deleteAllHolders()">حذف الكل</button>
+          <button type="button" class="btn-secondary" id="cancelEditBtn" onclick="resetForm()" style="display:none;">إلغاء</button>
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-col="name">الاسم واللقب</th><th data-col="phone">رقم الهاتف</th><th data-col="cat">الصنف</th>
+              <th data-col="date">التاريخ</th><th data-col="payment">الدفع</th><th data-col="actions">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="holdersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="custom-modal-backdrop" id="customModalBackdrop">
+    <div class="custom-modal-box">
+      <h3 class="custom-modal-title" id="customModalTitle">تأكيد العملية</h3>
+      <p class="custom-modal-msg" id="customModalMsg"></p>
+      <div class="custom-modal-actions">
+        <button type="button" class="btn-modal-cancel" id="customModalCancelBtn">إلغاء</button>
+        <button type="button" class="btn-modal-confirm" id="customModalConfirmBtn">تأكيد</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const SUPABASE_URL = "https://pbzjncigwdbdkmhxkhnc.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_w7RuiIx11c1mBi4L2-87Ew_RRpDyYib";
+    const db =
+      window.__supabaseClient ||
+      window.db ||
+      (window.__supabaseClient = window.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY));
+
+    const LANG_KEY = "auto_ecole_lang_v1";
+    const THEME_KEY = "auto_ecole_theme_v1";
+    const ACCOUNT_KEY_V1 = "auto_ecole_account_v1";
+    const ACCOUNT_KEY_LEGACY = "auto_ecole_account";
+    const DAILY_MAX_SLOTS = 12;
+    const DAILY_SLOTS = [
+      "07:00 - 08:00", "08:00 - 09:00", "09:00 - 10:00", "10:00 - 11:00",
+      "11:00 - 12:00", "12:00 - 13:00", "13:00 - 14:00", "14:00 - 15:00",
+      "15:00 - 16:00", "16:00 - 17:00", "17:00 - 18:00", "18:00 - 19:00"
+    ];
+
+    let activeUserId = null;
+    let redBannerTimer = null;
+    let calCursor = new Date();
+    let selectedCalDate = "";
+
+    function setTxt(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
+    function normalizeUserId(raw) {
+      if (raw === null || raw === undefined) return null;
+      const str = String(raw).trim();
+      if (!/^\d+$/.test(str)) return null;
+      const num = Number(str);
+      return Number.isSafeInteger(num) && num > 0 ? num : null;
+    }
+
+    async function resolveActiveUserId() {
+      const fromGuard = normalizeUserId(window.currentUser && window.currentUser.id);
+      if (fromGuard !== null) { activeUserId = fromGuard; return activeUserId; }
+      for (const key of [ACCOUNT_KEY_V1, ACCOUNT_KEY_LEGACY]) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) { const parsed = JSON.parse(raw); const fromStorage = normalizeUserId(parsed && parsed.id); if (fromStorage !== null) { activeUserId = fromStorage; return activeUserId; } }
+        } catch (_) {}
+      }
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const uidFromUrl = normalizeUserId(params.get("uid") || params.get("user_id") || params.get("id"));
+        if (uidFromUrl !== null) {
+          const { data, error } = await db.from("school_users").select("id").eq("id", uidFromUrl).limit(1);
+          if (!error && Array.isArray(data) && data.length > 0) { activeUserId = normalizeUserId(data[0].id); return activeUserId; }
+        }
+      } catch (_) {}
+      activeUserId = null;
+      return null;
+    }
+
+    function showBanner(msg, isError = true) {
+      let banner = document.getElementById("redAlertBanner");
+      if (!banner) {
+        banner = document.createElement("div");
+        banner.id = "redAlertBanner";
+        banner.style.cssText = `
+          position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 9999;
+          color: #ffffff; padding: 12px 20px; border-radius: 10px;
+          font-family: inherit; font-size: 14px; font-weight: 600; text-align: center; max-width: 92%; line-height: 1.5;
+        `;
+        document.body.appendChild(banner);
+      }
+      banner.style.backgroundColor = isError ? "#dc2626" : "#15803d";
+      banner.style.boxShadow = isError ? "0 8px 24px rgba(220, 38, 38, 0.35)" : "0 8px 24px rgba(21, 128, 61, 0.35)";
+      banner.textContent = msg;
+      banner.style.display = "block";
+      if (redBannerTimer) clearTimeout(redBannerTimer);
+      redBannerTimer = setTimeout(() => { banner.style.display = "none"; }, 4000);
+    }
+
+    function showRedBanner(msg) { showBanner(msg, true); }
+    const perfDict = {
+      ar: {
+        dir: "rtl", unit: "سا", hourPrefix: "ساعة",
+        docTitle: "حاملو الرخصة - ساعات إضافية", pageTitle: "حاملو الرخصة - شراء ساعات إضافية",
+        backTitle: "رجوع للصفحة الرئيسية", lblFullName: "الاسم واللقب *", lblPhone: "رقم الهاتف *",
+        phonePlaceholder: "550123456", lblCategory: "الصنف", optCatB: "الصنف B", optCatA: "الصنف A", optCatC: "الصنف C",
+        lblHoursCount: "عدد الساعات", timePlaceholder: "09:00 - 10:00", slotsPickDate: "اختر تاريخاً لعرض الساعات المتاحة (07:00 - 19:00).",
+        lblPayment: "حالة الدفع", optEmptyPayment: "", optPaid: "قام بالدفع", optUnpaid: "لم يقم بالدفع",
+        saveBtn: "حفظ", updateBtn: "تحديث", deleteAllBtn: "حذف الكل", cancelEditBtn: "إلغاء",
+        editBtn: "تعديل", delBtn: "حذف", archiveBtn: "أرشفة", paidLabel: "قام بالدفع", unpaidLabel: "لم يقم بالدفع",
+        conflictMsg: "الساعة محجوزة .", unpaidArchiveMsg: "لا يمكن أرشفة السجل قبل تسوية الدفع .",
+        confirmArchive: "هل أنت متأكد من أرشفة هذا الملف؟", archivedSuccess: "تمت أرشفة السجل بنجاح.",
+        noAccountError: "تعذر تحديد الحساب الحالي، يرجى إعادة تسجيل الدخول.",
+        modalTitle: "تأكيد العملية", modalConfirm: "تأكيد", modalCancel: "إلغاء",
+        confirmDelAll: "هل أنتِ متأكدة من حذف جميع السجلات؟", dbError: "حدث خطأ أثناء الاتصال بقاعدة البيانات: ",
+        calLegendFree: "فارغ (0/12)", calLegendPartial: "جزئي (1–11/12)", calLegendFull: "ممتلئ (12/12)",
+        cols: { name: "الاسم واللقب", phone: "رقم الهاتف", cat: "الصنف", date: "التاريخ", payment: "الدفع", actions: "الإجراءات" }
+      },
+      fr: {
+        calLegendFree: "Libre (0/12)", calLegendPartial: "Partiel (1–11/12)", calLegendFull: "Complet (12/12)",
+        dir: "ltr", unit: "h", hourPrefix: "Heure",
+        docTitle: "Titulaires du permis - Heures supplémentaires", pageTitle: "Titulaires du permis - Heures supplémentaires",
+        backTitle: "Retour à l'accueil", lblFullName: "Nom et prénom *", lblPhone: "Numéro de téléphone *",
+        phonePlaceholder: "550123456", lblCategory: "Catégorie", optCatB: "Catégorie B", optCatA: "Catégorie A", optCatC: "Catégorie C",
+        lblHoursCount: "Nombre d'heures", timePlaceholder: "09:00 - 10:00", slotsPickDate: "Choisissez une date pour afficher les créneaux (07:00 - 19:00).",
+        lblPayment: "État du paiement", optEmptyPayment: "", optPaid: "A effectué le paiement", optUnpaid: "N'a pas effectué le paiement",
+        saveBtn: "Enregistrer", updateBtn: "Mettre à jour", deleteAllBtn: "Tout supprimer", cancelEditBtn: "Annuler",
+        editBtn: "Modifier", delBtn: "Supprimer", archiveBtn: "Archiver", paidLabel: "A effectué le paiement", unpaidLabel: "N'a pas effectué le paiement",
+        conflictMsg: "Ce créneau horaire est déjà réservé.", unpaidArchiveMsg: "Impossible d'archiver avant le paiement complet.",
+        confirmArchive: "Voulez-vous vraiment archiver ce dossier ?", archivedSuccess: "Dossier archivé avec succès.",
+        noAccountError: "Impossible d'identifier le compte actuel, veuillez vous reconnecter.",
+        modalTitle: "Confirmation", modalConfirm: "Confirmer", modalCancel: "Annuler",
+        confirmDelAll: "Voulez-vous vraiment tout supprimer ?", dbError: "Erreur de base de données : ",
+        cols: { name: "Nom et prénom", phone: "Téléphone", cat: "Catégorie", date: "Date", payment: "Paiement", actions: "Actions" }
+      },
+      en: {
+        calLegendFree: "Free (0/12)", calLegendPartial: "Partial (1–11/12)", calLegendFull: "Full (12/12)",
+        dir: "ltr", unit: "h", hourPrefix: "Hour",
+        docTitle: "License Holders - Extra Hours", pageTitle: "License Holders - Extra Hours",
+        backTitle: "Back to home", lblFullName: "Full name *", lblPhone: "Phone number *",
+        phonePlaceholder: "550123456", lblCategory: "Category", optCatB: "Category B", optCatA: "Category A", optCatC: "Category C",
+        lblHoursCount: "Hours", timePlaceholder: "09:00 - 10:00", slotsPickDate: "Pick a date to view available slots (07:00 - 19:00).",
+        lblPayment: "Payment status", optEmptyPayment: "", optPaid: "Paid", optUnpaid: "Not paid",
+        saveBtn: "Save", updateBtn: "Update", deleteAllBtn: "Delete all", cancelEditBtn: "Cancel",
+        editBtn: "Edit", delBtn: "Delete", archiveBtn: "Archive", paidLabel: "Paid", unpaidLabel: "Not paid",
+        conflictMsg: "This time slot is already booked.", unpaidArchiveMsg: "Cannot archive before payment is marked as paid.",
+        confirmArchive: "Are you sure you want to archive this record?", archivedSuccess: "Record archived successfully.",
+        noAccountError: "Unable to identify the current account. Please sign in again.",
+        modalTitle: "Confirmation", modalConfirm: "Confirm", modalCancel: "Cancel",
+        confirmDelAll: "Are you sure you want to delete all records?", dbError: "Database error: ",
+        cols: { name: "Full name", phone: "Phone", cat: "Category", date: "Date", payment: "Payment", actions: "Actions" }
+      }
+    };
+    let holders = [];
+    let allHolders = [];
+    let candidates = [];
+    let currentLang = localStorage.getItem(LANG_KEY) || "ar";
+    let currentTheme = localStorage.getItem(THEME_KEY) || "light";
+    let editingId = null;
+    function getDict() { return perfDict[currentLang] || perfDict.ar; }
+
+    function showConfirmModal(message) {
+      const t = getDict();
+      const backdrop = document.getElementById("customModalBackdrop");
+      const titleEl = document.getElementById("customModalTitle");
+      const msgEl = document.getElementById("customModalMsg");
+      const cancelBtn = document.getElementById("customModalCancelBtn");
+      const confirmBtn = document.getElementById("customModalConfirmBtn");
+      if (!backdrop || !titleEl || !msgEl || !cancelBtn || !confirmBtn) return Promise.resolve(false);
+      titleEl.textContent = t.modalTitle; msgEl.textContent = message;
+      cancelBtn.textContent = t.modalCancel; confirmBtn.textContent = t.modalConfirm;
+      backdrop.classList.add("open");
+      return new Promise((resolve) => {
+        const cleanup = (result) => {
+          backdrop.classList.remove("open"); cancelBtn.onclick = null; confirmBtn.onclick = null; backdrop.onclick = null;
+          resolve(result);
+        };
+        cancelBtn.onclick = () => cleanup(false);
+        confirmBtn.onclick = () => cleanup(true);
+        backdrop.onclick = (e) => { if (e.target === backdrop) cleanup(false); };
+      });
+    }
+
+    function formatPhoneDisplay(rawPhone) {
+      const digits = String(rawPhone || "").replace(/\D/g, "").replace(/^213/, "").replace(/^0+/, "");
+      return digits ? `+213 ${digits}` : "-";
+    }
+
+    function normalizeTimeRange(raw) {
+      return String(raw || "").trim().replace(/\s+/g, " ").replace(/\s*[-–—]\s*/g, " - ");
+    }
+
+    function getBookedSlotsForDate(dateVal, ignoreId = null) {
+      const cleanDate = String(dateVal || "").trim();
+      const booked = new Set();
+      if (!cleanDate) return booked;
+      candidates.forEach(cand => {
+        const extraDriving = Array.isArray(cand.driving_extra_sessions) ? cand.driving_extra_sessions : Array.isArray(cand.drivingExtraSessions) ? cand.drivingExtraSessions : [];
+        const allCandSessions = [
+          ...(Array.isArray(cand.sessions) ? cand.sessions : []),
+          ...(Array.isArray(cand.extraSessions) ? cand.extraSessions : []),
+          ...(Array.isArray(cand.extra_sessions) ? cand.extra_sessions : []),
+          ...(Array.isArray(cand.driving_sessions) ? cand.driving_sessions : []),
+          ...extraDriving
+        ];
+        allCandSessions.forEach(s => {
+          if (String(s?.date || "").trim() === cleanDate) booked.add(normalizeTimeRange(s?.time || ""));
+        });
+      });
+      allHolders.forEach(h => {
+        if (ignoreId && String(h.id) === String(ignoreId)) return;
+        (Array.isArray(h?.extra_slots) ? h.extra_slots : []).forEach(s => {
+          if (String(s?.date || "").trim() === cleanDate) booked.add(normalizeTimeRange(s?.time || ""));
+        });
+      });
+      return booked;
+    }
+
+    function getBookedCountsByDateForMonth(year, month0) {
+      const counts = {};
+      const prefix = `${year}-${String(month0 + 1).padStart(2, "0")}-`;
+      const seenPerDate = {};
+      const addSlot = (dateStr, timeStr) => {
+        const dt = String(dateStr || "").trim();
+        if (!dt.startsWith(prefix)) return;
+        const slotKey = normalizeTimeRange(timeStr) || `slot_${Math.random()}`;
+        if (!seenPerDate[dt]) seenPerDate[dt] = new Set();
+        seenPerDate[dt].add(slotKey);
+      };
+      candidates.forEach(cand => {
+        const extraDriving = Array.isArray(cand.driving_extra_sessions) ? cand.driving_extra_sessions : Array.isArray(cand.drivingExtraSessions) ? cand.drivingExtraSessions : [];
+        const allCandSessions = [
+          ...(Array.isArray(cand.sessions) ? cand.sessions : []),
+          ...(Array.isArray(cand.extraSessions) ? cand.extraSessions : []),
+          ...(Array.isArray(cand.extra_sessions) ? cand.extra_sessions : []),
+          ...(Array.isArray(cand.driving_sessions) ? cand.driving_sessions : []),
+          ...extraDriving
+        ];
+        allCandSessions.forEach(s => addSlot(s?.date, s?.time));
+      });
+      allHolders.forEach(h => {
+        (Array.isArray(h?.extra_slots) ? h.extra_slots : []).forEach(s => addSlot(s?.date, s?.time));
+      });
+      Object.keys(seenPerDate).forEach(dt => { counts[dt] = seenPerDate[dt].size; });
+      return counts;
+    }
+
+    
+    function ensureValidCalCursor() {
+      if (!(calCursor instanceof Date) || Number.isNaN(calCursor.getTime())) {
+        calCursor = new Date();
+      }
+      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth(), 1);
+    }
+
+    function shiftCalendarMonth(delta) {
+      ensureValidCalCursor();
+      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + delta, 1);
+      renderPerfCalendar();
+    }
+
+    function renderPerfCalendar() {
+      const grid = document.getElementById("perfCalendarGrid");
+      const label = document.getElementById("calMonthLabel");
+      if (!grid || !label) return;
+      ensureValidCalCursor();
+      const year = calCursor.getFullYear();
+      const month0 = calCursor.getMonth();
+      label.textContent = `${year}-${String(month0 + 1).padStart(2, "0")}`;
+      const counts = getBookedCountsByDateForMonth(year, month0);
+      const dows = currentLang === "fr"
+        ? ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"]
+        : currentLang === "en"
+          ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+          : ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
+      const firstWeekday = new Date(year, month0, 1).getDay();
+      const daysInMonth = new Date(year, month0 + 1, 0).getDate();
+      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join("");
+      for (let i = 0; i < firstWeekday; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${year}-${String(month0 + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const used = Math.max(0, Number(counts[iso] || 0));
+        const status = used <= 0 ? "free" : (used >= DAILY_MAX_SLOTS ? "full" : "partial");
+        const activeCls = selectedCalDate === iso ? " active-day" : "";
+        html += `<button type="button" class="cal-day ${status}${activeCls}" onclick="selectPerfCalendarDate('${iso}')"><span class="cal-day-num">${d}</span><span class="cal-day-sub">${used}/${DAILY_MAX_SLOTS}</span></button>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function selectPerfCalendarDate(iso) {
+      selectedCalDate = iso;
+      const parts = String(iso || "").split("-");
+      if (parts.length === 3) calCursor = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+      const boxes = document.querySelectorAll(".extra-slot-box");
+      if (boxes.length) {
+        const targetBox = Array.from(boxes).find(b => !(b.querySelector(".extra-slot-date")?.value || "").trim()) || boxes[0];
+        const dateInp = targetBox.querySelector(".extra-slot-date");
+        const timeInp = targetBox.querySelector(".extra-slot-time");
+        if (dateInp) {
+          dateInp.value = iso;
+          renderSlotButtonsForBox(targetBox, iso, timeInp?.value || "", timeInp);
+        }
+      }
+      renderPerfCalendar();
+    }
+
+    function getExtraSlotsData() {
+      const boxes = document.querySelectorAll(".extra-slot-box");
+      const slots = [];
+      boxes.forEach((box, idx) => {
+        const dateVal = box.querySelector(".extra-slot-date")?.value || "";
+        const timeVal = normalizeTimeRange(box.querySelector(".extra-slot-time")?.value || "");
+        if (dateVal || timeVal) slots.push({ hour: idx + 1, date: dateVal, time: timeVal });
+      });
+      return slots;
+    }
+
+    function getItemSlots(item) {
+      if (Array.isArray(item?.extra_slots) && item.extra_slots.length) {
+        return item.extra_slots.map((s, idx) => ({ hour: s?.hour || idx + 1, date: s?.date || "", time: normalizeTimeRange(s?.time || "") }));
+      }
+      return [];
+    }
+    function renderSlotButtonsForBox(box, dateVal, selectedTime, timeInput) {
+      const t = getDict();
+      const grid = box.querySelector(".slots-grid");
+      if (!grid) return;
+      const cleanDate = String(dateVal || "").trim();
+      const cleanSelected = normalizeTimeRange(selectedTime || "");
+      if (!cleanDate) { grid.innerHTML = `<span style="font-size:11.5px; color:#64748b;">${t.slotsPickDate}</span>`; return; }
+      const booked = getBookedSlotsForDate(cleanDate, editingId);
+      grid.innerHTML = DAILY_SLOTS.map(slot => {
+        const isBooked = booked.has(slot);
+        const isSel = cleanSelected === slot && !isBooked;
+        return `<button type="button" class="slot-btn${isBooked ? " booked" : ""}${isSel ? " selected" : ""}" ${isBooked ? "disabled" : ""} data-slot="${slot}">${slot}</button>`;
+      }).join("");
+      grid.querySelectorAll(".slot-btn:not(.booked)").forEach(btn => {
+        btn.onclick = () => {
+          const picked = btn.getAttribute("data-slot") || "";
+          if (timeInput) timeInput.value = picked;
+          renderSlotButtonsForBox(box, dateInputVal(), picked, timeInput);
+        };
+      });
+      function dateInputVal() { return box.querySelector(".extra-slot-date")?.value || ""; }
+    }
+
+    function renderExtraSlots(existingSlots = []) {
+      const t = getDict();
+      const count = Number(document.getElementById("hoursCount")?.value) || 0;
+      const container = document.getElementById("extraSlotsContainer");
+      if (!container) return;
+      const prevValues = existingSlots.length ? existingSlots : Array.from(container.querySelectorAll(".extra-slot-box")).map(box => ({
+        date: box.querySelector(".extra-slot-date")?.value || "", time: box.querySelector(".extra-slot-time")?.value || ""
+      }));
+      container.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const saved = prevValues[i] || { date: "", time: "" };
+        const box = document.createElement("div");
+        box.className = "extra-slot-box";
+        box.innerHTML = `
+          <div class="extra-slot-top">
+            <span class="extra-slot-label">${t.hourPrefix} ${i + 1}</span>
+            <input type="date" class="extra-slot-date" value="${saved.date || ""}" />
+            <input type="text" class="extra-slot-time" value="${saved.time || ""}" placeholder="${t.timePlaceholder}" />
+          </div>
+          <div class="slots-grid"></div>
+        `;
+        const dateEl = box.querySelector(".extra-slot-date");
+        const timeEl = box.querySelector(".extra-slot-time");
+        dateEl.addEventListener("change", () => {
+          if (dateEl.value) {
+            selectedCalDate = dateEl.value;
+            const parts = dateEl.value.split("-");
+            if (parts.length === 3) calCursor = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+            renderPerfCalendar();
+          }
+          renderSlotButtonsForBox(box, dateEl.value, timeEl.value, timeEl);
+        });
+        timeEl.addEventListener("input", () => renderSlotButtonsForBox(box, dateEl.value, timeEl.value, timeEl));
+        renderSlotButtonsForBox(box, saved.date || "", saved.time || "", timeEl);
+        container.appendChild(box);
+      }
+    }
+
+    function applyThemeAndLang() {
+      currentLang = localStorage.getItem(LANG_KEY) || "ar";
+      currentTheme = localStorage.getItem(THEME_KEY) || "light";
+      const t = getDict();
+      document.documentElement.lang = currentLang; document.documentElement.dir = t.dir; document.title = t.docTitle;
+      document.body.classList.toggle("dark-theme", currentTheme === "dark");
+      setTxt("calLegendFree", t.calLegendFree);
+      setTxt("calLegendPartial", t.calLegendPartial);
+      setTxt("calLegendFull", t.calLegendFull);
+      setTxt("customModalTitle", t.modalTitle);
+      setTxt("customModalCancelBtn", t.modalCancel);
+      setTxt("customModalConfirmBtn", t.modalConfirm);
+      const mapText = {
+        pageTitle: t.pageTitle, lblFullName: t.lblFullName, lblPhone: t.lblPhone, lblCategory: t.lblCategory,
+        optCatB: t.optCatB, optCatA: t.optCatA, optCatC: t.optCatC, lblHoursCount: t.lblHoursCount,
+        lblPayment: t.lblPayment, optEmptyPayment: t.optEmptyPayment, optPaid: t.optPaid, optUnpaid: t.optUnpaid,
+        saveBtn: editingId ? t.updateBtn : t.saveBtn, deleteAllBtn: t.deleteAllBtn, cancelEditBtn: t.cancelEditBtn
+      };
+      Object.entries(mapText).forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.textContent = val; });
+      const backBtn = document.getElementById("backBtn"); if (backBtn) backBtn.title = t.backTitle;
+      const phoneInput = document.getElementById("phone"); if (phoneInput) phoneInput.placeholder = t.phonePlaceholder;
+      document.querySelectorAll("th[data-col]").forEach(th => { const key = th.getAttribute("data-col"); if (t.cols[key]) th.textContent = t.cols[key]; });
+      document.querySelectorAll(".extra-slot-box").forEach((box, idx) => {
+        const lbl = box.querySelector(".extra-slot-label"); if (lbl) lbl.textContent = `${t.hourPrefix} ${idx + 1}`;
+        const timeInp = box.querySelector(".extra-slot-time"); if (timeInp) timeInp.placeholder = t.timePlaceholder;
+        const dateInp = box.querySelector(".extra-slot-date");
+        renderSlotButtonsForBox(box, dateInp?.value || "", timeInp?.value || "", timeInp);
+      });
+      renderPerfCalendar();
+    }
+
+    function goBack() {
+      const uid = activeUserId ?? normalizeUserId(window.currentUser && window.currentUser.id) ?? new URLSearchParams(window.location.search).get("uid");
+      const query = uid != null && String(uid).trim() !== "" ? `?uid=${encodeURIComponent(String(uid).trim())}` : "";
+      window.location.href = `index.html${query}`;
+    }
+
+    function hasConflict(dateVal, timeVal, ignoreId = null) {
+      const cleanDate = String(dateVal || "").trim();
+      const cleanTime = normalizeTimeRange(timeVal);
+      if (!cleanDate || !cleanTime) return false;
+      return getBookedSlotsForDate(cleanDate, ignoreId).has(cleanTime);
+    }
+
+    async function fetchAllData() {
+      const t = getDict();
+      const uid = await resolveActiveUserId();
+      if (uid === null) { allHolders = []; holders = []; candidates = []; render(); return; }
+      const [holdersRes, candRes] = await Promise.all([
+        db.from("license_holders").select("*").eq("user_id", uid).order("created_at", { ascending: true }),
+        db.from("candidates").select("*").eq("user_id", uid)
+      ]);
+      if (holdersRes.error) { showRedBanner(t.dbError + holdersRes.error.message); allHolders = []; holders = []; }
+      else {
+        allHolders = Array.isArray(holdersRes.data) ? holdersRes.data : [];
+        holders = allHolders.filter(h => h?.is_archived !== true);
+      }
+      if (!candRes.error) candidates = Array.isArray(candRes.data) ? candRes.data : [];
+      render();
+    }
+    function render() {
+      applyThemeAndLang();
+      const t = getDict();
+      const tbody = document.getElementById("holdersBody");
+      tbody.innerHTML = "";
+      holders.forEach(item => {
+        const slots = getItemSlots(item);
+        const slotsLines = slots.filter(s => s?.date || s?.time).map((s, idx) => `<div><strong>${t.hourPrefix} ${s.hour || idx + 1}:</strong> ${s.date || "-"} — ${s.time || "-"}</div>`).join("");
+        const dateCell = `<div><strong>${item.hours_count ?? slots.length ?? 0} ${t.unit}</strong></div>${slotsLines}`;
+        const paymentHtml = item.payment_status === "paid" ? `<span class="badge-paid">${t.paidLabel}</span>` : item.payment_status === "unpaid" ? `<span class="badge-unpaid">${t.unpaidLabel}</span>` : "";
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${item.full_name || ""}</strong></td><td>${formatPhoneDisplay(item.phone)}</td><td>${item.category || ""}</td>
+            <td style="white-space: normal; line-height: 1.6;">${dateCell}</td><td>${paymentHtml}</td>
+            <td><div class="actions">
+              <button type="button" class="btn-edit" onclick="editHolder('${item.id}')">${t.editBtn}</button>
+              <button type="button" class="btn-archive" onclick="archiveHolder('${item.id}')">${t.archiveBtn}</button>
+              <button type="button" class="btn-del" onclick="deleteHolder('${item.id}')">${t.delBtn}</button>
+            </div></td>
+          </tr>
+        `;
+      });
+    }
+
+    async function saveHolder(e) {
+      e.preventDefault();
+      const t = getDict();
+      const uid = await resolveActiveUserId();
+      if (uid === null) { showRedBanner(t.noAccountError); return; }
+      const full_name = document.getElementById("fullName").value.trim();
+      const phone = document.getElementById("phone").value.replace(/\D/g, "").trim();
+      const category = document.getElementById("category").value;
+      const hours_count = Number(document.getElementById("hoursCount").value) || 0;
+      const payment_status = document.getElementById("paymentStatus").value || null;
+      const extra_slots = getExtraSlotsData();
+      const seenKeys = new Set();
+      for (const slot of extra_slots) {
+        if (!slot.date || !slot.time) continue;
+        const key = `${slot.date}__${slot.time}`;
+        if (seenKeys.has(key) || hasConflict(slot.date, slot.time, editingId)) { showRedBanner(t.conflictMsg); return; }
+        seenKeys.add(key);
+      }
+      const existingItem = editingId ? allHolders.find(x => String(x.id) === String(editingId)) : null;
+      const payload = {
+        full_name, phone, category, hours_count, payment_status, extra_slots,
+        is_archived: existingItem?.is_archived === true,
+        archived_at: existingItem?.archived_at || null,
+        user_id: uid
+      };
+      const query = editingId ? db.from("license_holders").update(payload).eq("id", editingId).eq("user_id", uid) : db.from("license_holders").insert([payload]);
+      const { error } = await query;
+      if (error) { showRedBanner(t.dbError + error.message); return; }
+      resetForm();
+      await fetchAllData();
+    }
+
+    async function archiveHolder(id) {
+      const t = getDict();
+      const item = holders.find(x => String(x.id) === String(id));
+      if (!item) return;
+      if (item.payment_status !== "paid") { showRedBanner(t.unpaidArchiveMsg); return; }
+      const confirmed = await showConfirmModal(t.confirmArchive);
+      if (!confirmed) return;
+      const uid = await resolveActiveUserId();
+      if (uid === null) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const { error } = await db
+        .from("license_holders")
+        .update({ is_archived: true, archived_at: today })
+        .eq("id", id)
+        .eq("user_id", uid);
+      if (error) { showRedBanner(t.dbError + error.message); return; }
+      if (String(editingId) === String(id)) resetForm();
+      await fetchAllData();
+      showBanner(t.archivedSuccess, false);
+    }
+
+    function editHolder(id) {
+      const item = holders.find(x => String(x.id) === String(id));
+      if (!item) return;
+      editingId = item.id;
+      document.getElementById("fullName").value = item.full_name || "";
+      document.getElementById("phone").value = String(item.phone || "").replace(/\D/g, "").replace(/^213/, "");
+      document.getElementById("category").value = item.category || "B";
+      const slots = getItemSlots(item);
+      document.getElementById("hoursCount").value = String(Number(item.hours_count ?? slots.length ?? 0));
+      document.getElementById("paymentStatus").value = item.payment_status || "";
+      renderExtraSlots(slots);
+      document.getElementById("cancelEditBtn").style.display = "inline-block";
+      applyThemeAndLang();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function resetForm() {
+      editingId = null; selectedCalDate = ""; document.getElementById("perfForm").reset();
+      document.getElementById("hoursCount").value = "0"; document.getElementById("paymentStatus").value = "";
+      document.getElementById("cancelEditBtn").style.display = "none";
+      renderExtraSlots([]); applyThemeAndLang();
+    }
+
+    async function deleteHolder(id) {
+      const t = getDict();
+      const uid = await resolveActiveUserId();
+      if (uid === null) return;
+      const { error } = await db.from("license_holders").delete().eq("id", id).eq("user_id", uid);
+      if (error) { showRedBanner(t.dbError + error.message); return; }
+      await fetchAllData();
+    }
+
+    async function deleteAllHolders() {
+      const t = getDict();
+      const confirmed = await showConfirmModal(t.confirmDelAll);
+      if (!confirmed) return;
+      const uid = await resolveActiveUserId();
+      if (uid === null) return;
+      const { error } = await db.from("license_holders").delete().eq("user_id", uid).or("is_archived.is.null,is_archived.eq.false");
+      if (error) { showRedBanner(t.dbError + error.message); return; }
+      resetForm();
+      await fetchAllData();
+    }
+
+    window.addEventListener("storage", function (e) { if (e.key === LANG_KEY || e.key === THEME_KEY) render(); });
+    window.addEventListener("pageshow", function () { fetchAllData(); });
+    window.addEventListener("focus", function () { fetchAllData(); });
+    renderExtraSlots([]); applyThemeAndLang(); fetchAllData(); window.addEventListener('DOMContentLoaded', renderPerfCalendar);
+  </script>
+</body>
+</html>

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تسجيل الدخول — مدرسة تعليم السياقة</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #ffffff;
+      background-color: #0f172a;
+      background-image:
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.78)),
+        url("car.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .auth-box {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      padding: 28px 24px;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+    .lang-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .lang-picker {
+      position: relative;
+    }
+
+    .lang-globe-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(30, 41, 59, 0.88);
+      color: #ffffff;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .lang-globe-btn:hover {
+      background: #2563eb;
+      border-color: #60a5fa;
+    }
+
+    .lang-globe-btn svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .lang-dropdown {
+      display: none;
+      position: absolute;
+      top: 44px;
+      inset-inline-start: 0;
+      inset-inline-end: auto;
+      min-width: 145px;
+      padding: 6px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.97);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+      z-index: 50;
+    }
+
+    .lang-dropdown.open {
+      display: block;
+    }
+
+    .lang-option {
+      width: 100%;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: start;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lang-option:hover {
+      background: rgba(59, 130, 246, 0.25);
+      color: #ffffff;
+    }
+
+    .lang-option.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    h2 {
+      margin: 0 0 6px;
+      text-align: center;
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      text-align: center;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.9);
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #3b82f6;
+    }
+
+    input[readonly] {
+      background: rgba(30, 41, 59, 0.95);
+      color: #cbd5e1;
+    }
+
+    html[dir="ltr"] input {
+      text-align: left;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-green {
+      display: block;
+      width: 80%;
+      margin: 0 auto;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-green:hover {
+      background: #15803d;
+    }
+
+    .link-btn {
+      display: block;
+      width: 100%;
+      background: none;
+      border: none;
+      color: #60a5fa;
+      font-size: 13px;
+      margin: 14px 0;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      margin: 16px 0;
+    }
+
+    .msg {
+      margin-top: 14px;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      text-align: center;
+      display: none;
+    }
+
+    .msg.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid #ef4444;
+      color: #fecaca;
+    }
+
+    .msg.info {
+      display: block;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid #10b981;
+      color: #a7f3d0;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-box">
+    <div class="lang-bar">
+      <div class="lang-picker" id="langPicker">
+        <button type="button" class="lang-globe-btn" id="langToggleBtn" onclick="toggleLangMenu()" title="اللغة / Langue / Language" aria-label="تبديل اللغة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M2 12h20"></path>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </button>
+
+        <div class="lang-dropdown" id="langDropdown">
+          <button type="button" class="lang-option active" id="optAr" onclick="selectLanguage('ar')">
+            <span>العربية</span>
+            <span>✓</span>
+          </button>
+          <button type="button" class="lang-option" id="optFr" onclick="selectLanguage('fr')">
+            <span>Français</span>
+            <span></span>
+          </button>
+          <button type="button" class="lang-option" id="optEn" onclick="selectLanguage('en')">
+            <span>English</span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="loginView">
+      <h2 id="loginTitle">مدرسة تعليم السياقة</h2>
+      <p class="subtitle" id="loginSub">سجّل الدخول للمتابعة</p>
+
+      <form onsubmit="handleLogin(event)">
+        <div class="field">
+          <input type="text" id="loginUser" required placeholder="اسم المستخدم أو رقم الهاتف أو الإيميل" />
+        </div>
+        <div class="field">
+          <input type="password" id="loginPass" required placeholder="كلمة المرور" />
+        </div>
+        <button type="submit" class="btn-primary" id="loginBtn">تسجيل الدخول</button>
+      </form>
+
+      <button type="button" class="link-btn" id="forgotLinkBtn" onclick="showView('forgotView')">نسيت كلمة المرور؟</button>
+      <hr class="divider" />
+      <button type="button" class="btn-green" id="goRegisterBtn" onclick="showView('registerView')">إنشاء حساب جديد</button>
+    </div>
+
+    <div id="registerView" style="display:none;">
+      <h2 id="regTitle">إنشاء حساب جديد</h2>
+      <p class="subtitle" id="regSub">أدخل بياناتك لفتح حساب</p>
+
+      <form onsubmit="handleRegister(event)">
+        <div class="field">
+          <input type="text" id="regName" required placeholder="اسم المستخدم" />
+        </div>
+        <div class="field">
+          <input type="text" id="regContact" required placeholder="رقم الهاتف أو الإيميل" />
+        </div>
+        <div class="field">
+          <input type="text" id="regQuestion" required placeholder="اكتب السؤال هنا" />
+        </div>
+        <div class="field">
+          <input type="text" id="regAnswer" required placeholder="اكتب الجواب هنا" />
+        </div>
+        <div class="field">
+          <input type="password" id="regPass" required placeholder="كلمة المرور الجديدة" />
+        </div>
+        <button type="submit" class="btn-green" id="createAccBtn" style="width:100%;">إنشاء الحساب</button>
+      </form>
+
+      <button type="button" class="link-btn" id="backToLoginFromReg" onclick="showView('loginView')">لديك حساب بالفعل؟ تسجيل الدخول</button>
+    </div>
+
+    <div id="forgotView" style="display:none;">
+      <h2 id="forgotTitle">استرجاع كلمة المرور</h2>
+      <p class="subtitle" id="forgotSub">أدخل رقم الهاتف أو الإيميل لتغيير كلمة المرور</p>
+
+      <form onsubmit="handleResetPassword(event)">
+        <div class="field">
+          <input type="text" id="forgotContact" required oninput="loadUserQuestion()" placeholder="رقم الهاتف أو الإيميل المسجل" />
+        </div>
+        <div class="field">
+          <input type="text" id="forgotQuestionDisplay" readonly placeholder="سيظهر سؤالك الذي كتبته هنا" />
+        </div>
+        <div class="field">
+          <input type="text" id="forgotAnswer" required placeholder="إجابة سؤالك" />
+        </div>
+        <div class="field">
+          <input type="password" id="newPass" required placeholder="كلمة المرور الجديدة" />
+        </div>
+        <button type="submit" class="btn-primary" id="saveNewPassBtn">حفظ كلمة المرور الجديدة</button>
+      </form>
+
+      <button type="button" class="link-btn" id="backToLoginFromForgot" onclick="showView('loginView')">العودة لتسجيل الدخول</button>
+    </div>
+
+    <div class="msg" id="authMsg"></div>
+  </div>
+  <script>
+    const SUPABASE_URL = "https://pbzjncigwdbdkmhxkhnc.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_w7RuiIx11c1mBi4L2-87Ew_RRpDyYib";
+    const TABLE_NAME = "school_users";
+    const ACCOUNT_KEY = "auto_ecole_account_v1";
+    const LEGACY_ACCOUNT_KEY = "auto_ecole_account";
+    const LANG_KEY = "auto_ecole_lang_v1";
+
+    const db =
+      window.__supabaseClient ||
+      window.db ||
+      (window.__supabaseClient = window.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY));
+    let currentLang = localStorage.getItem(LANG_KEY) || "ar";
+
+    const i18n = {
+      ar: {
+        dir: "rtl", lang: "ar", title: "تسجيل الدخول — مدرسة تعليم السياقة",
+        loginTitle: "مدرسة تعليم السياقة", loginSub: "سجّل الدخول للمتابعة",
+        loginUser: "اسم المستخدم أو رقم الهاتف أو الإيميل", loginPass: "كلمة المرور",
+        loginBtn: "تسجيل الدخول", forgotLink: "نسيت كلمة المرور؟", goRegister: "إنشاء حساب جديد",
+        regTitle: "إنشاء حساب جديد", regSub: "أدخل بياناتك لفتح حساب",
+        regName: "اسم المستخدم", regContact: "رقم الهاتف أو الإيميل",
+        regQuestion: "اكتب السؤال هنا", regAnswer: "اكتب الجواب هنا", regPass: "كلمة المرور الجديدة",
+        createAcc: "إنشاء الحساب", backToLoginReg: "لديك حساب بالفعل؟ تسجيل الدخول",
+        forgotTitle: "استرجاع كلمة المرور", forgotSub: "أدخل رقم الهاتف أو الإيميل لتغيير كلمة المرور",
+        forgotContact: "رقم الهاتف أو الإيميل المسجل",
+        forgotQuestionPlaceholder: "سيظهر سؤالك الذي كتبته هنا",
+        forgotQuestionNotFound: "لا يوجد سؤال مسجل لهذا الحساب",
+        forgotAnswer: "إجابة سؤالك", newPass: "كلمة المرور الجديدة",
+        saveNewPass: "حفظ كلمة المرور الجديدة", backToLoginForgot: "العودة لتسجيل الدخول",
+        errNoAccount: "لا يوجد حساب مسجل بعد. اضغط على إنشاء حساب جديد.",
+        errLogin: "اسم المستخدم أو كلمة المرور غير صحيحة.",
+        errForgotNoAcc: "لا يوجد حساب مسجل بهذا الرقم أو الإيميل.",
+        errForgotMismatch: "البيانات أو إجابة السؤال غير صحيحة.",
+        passUpdated: "تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن."
+      },
+      fr: {
+        dir: "ltr", lang: "fr", title: "Connexion — Auto-École",
+        loginTitle: "Auto-École", loginSub: "Connectez-vous pour continuer",
+        loginUser: "Nom d'utilisateur, téléphone ou e-mail", loginPass: "Mot de passe",
+        loginBtn: "Se connecter", forgotLink: "Mot de passe oublié ?", goRegister: "Créer un nouveau compte",
+        regTitle: "Créer un nouveau compte", regSub: "Saisissez vos informations pour ouvrir un compte",
+        regName: "Nom d'utilisateur", regContact: "Téléphone ou e-mail",
+        regQuestion: "Écrivez la question ici", regAnswer: "Écrivez la réponse ici", regPass: "Nouveau mot de passe",
+        createAcc: "Créer le compte", backToLoginReg: "Vous avez déjà un compte ? Connexion",
+        forgotTitle: "Récupérer le mot de passe", forgotSub: "Saisissez le téléphone ou l'e-mail pour changer le mot de passe",
+        forgotContact: "Téléphone ou e-mail enregistré",
+        forgotQuestionPlaceholder: "Votre question s'affichera ici",
+        forgotQuestionNotFound: "Aucune question trouvée pour ce compte",
+        forgotAnswer: "Réponse à votre question", newPass: "Nouveau mot de passe",
+        saveNewPass: "Enregistrer le nouveau mot de passe", backToLoginForgot: "Retour à la connexion",
+        errNoAccount: "Aucun compte enregistré. Cliquez sur Créer un nouveau compte.",
+        errLogin: "Nom d'utilisateur ou mot de passe incorrect.",
+        errForgotNoAcc: "Aucun compte trouvé avec ce numéro ou cet e-mail.",
+        errForgotMismatch: "Les informations ou la réponse sont incorrectes.",
+        passUpdated: "Mot de passe mis à jour avec succès. Vous pouvez vous connecter."
+      },
+      en: {
+        dir: "ltr", lang: "en", title: "Sign In — Driving School",
+        loginTitle: "Driving School", loginSub: "Sign in to continue",
+        loginUser: "Username, phone number, or email", loginPass: "Password",
+        loginBtn: "Sign In", forgotLink: "Forgot password?", goRegister: "Create New Account",
+        regTitle: "Create New Account", regSub: "Enter your details to open an account",
+        regName: "Username", regContact: "Phone number or email",
+        regQuestion: "Write the question here", regAnswer: "Write the answer here", regPass: "New password",
+        createAcc: "Create Account", backToLoginReg: "Already have an account? Sign In",
+        forgotTitle: "Reset Password", forgotSub: "Enter your phone or email to change your password",
+        forgotContact: "Registered phone number or email",
+        forgotQuestionPlaceholder: "Your question will appear here",
+        forgotQuestionNotFound: "No question found for this account",
+        forgotAnswer: "Answer to your question", newPass: "New password",
+        saveNewPass: "Save New Password", backToLoginForgot: "Back to Sign In",
+        errNoAccount: "No account registered yet. Click Create New Account.",
+        errLogin: "Invalid username or password.",
+        errForgotNoAcc: "No account found with this phone or email.",
+        errForgotMismatch: "Details or answer are incorrect.",
+        passUpdated: "Password changed successfully. You can sign in now."
+      }
+    };
+    function t() { return i18n[currentLang] || i18n.ar; }
+    function toggleLangMenu() { document.getElementById("langDropdown").classList.toggle("open"); }
+
+    document.addEventListener("click", function(e) {
+      const picker = document.getElementById("langPicker");
+      if (picker && !picker.contains(e.target)) {
+        document.getElementById("langDropdown").classList.remove("open");
+      }
+    });
+
+    function updateActiveOption() {
+      const map = { ar: "optAr", fr: "optFr", en: "optEn" };
+      Object.entries(map).forEach(([code, elId]) => {
+        const btn = document.getElementById(elId);
+        const isSel = code === currentLang;
+        btn.classList.toggle("active", isSel);
+        btn.lastElementChild.textContent = isSel ? "✓" : "";
+      });
+    }
+
+    function selectLanguage(lang) {
+      currentLang = i18n[lang] ? lang : "ar";
+      localStorage.setItem(LANG_KEY, currentLang);
+      const dict = t();
+      document.documentElement.dir = dict.dir;
+      document.documentElement.lang = dict.lang;
+      document.title = dict.title;
+      updateActiveOption();
+
+      const textMap = {
+        loginTitle: dict.loginTitle, loginSub: dict.loginSub, loginBtn: dict.loginBtn,
+        forgotLinkBtn: dict.forgotLink, goRegisterBtn: dict.goRegister, regTitle: dict.regTitle,
+        regSub: dict.regSub, createAccBtn: dict.createAcc, backToLoginFromReg: dict.backToLoginReg,
+        forgotTitle: dict.forgotTitle, forgotSub: dict.forgotSub, saveNewPassBtn: dict.saveNewPass,
+        backToLoginFromForgot: dict.backToLoginForgot
+      };
+      Object.entries(textMap).forEach(([id, val]) => { document.getElementById(id).textContent = val; });
+
+      document.getElementById("loginUser").placeholder = dict.loginUser;
+      document.getElementById("loginPass").placeholder = dict.loginPass;
+      document.getElementById("regName").placeholder = dict.regName;
+      document.getElementById("regContact").placeholder = dict.regContact;
+      document.getElementById("regQuestion").placeholder = dict.regQuestion;
+      document.getElementById("regAnswer").placeholder = dict.regAnswer;
+      document.getElementById("regPass").placeholder = dict.regPass;
+      document.getElementById("forgotContact").placeholder = dict.forgotContact;
+      document.getElementById("forgotQuestionDisplay").placeholder = dict.forgotQuestionPlaceholder;
+      document.getElementById("forgotAnswer").placeholder = dict.forgotAnswer;
+      document.getElementById("newPass").placeholder = dict.newPass;
+      document.getElementById("langDropdown").classList.remove("open");
+    }
+
+    function showMsg(text, type) {
+      const box = document.getElementById("authMsg");
+      box.textContent = text;
+      box.className = "msg " + type;
+    }
+
+    function showView(viewId) {
+      document.getElementById("authMsg").className = "msg";
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("registerView").style.display = "none";
+      document.getElementById("forgotView").style.display = "none";
+      document.getElementById(viewId).style.display = "block";
+    }
+
+    function persistAccountSession(accountRow) {
+      const numericId = Number(accountRow && accountRow.id);
+      const safeAccount = {
+        ...accountRow,
+        id: Number.isSafeInteger(numericId) && numericId > 0 ? numericId : accountRow.id
+      };
+      localStorage.removeItem(LEGACY_ACCOUNT_KEY);
+      localStorage.setItem(ACCOUNT_KEY, JSON.stringify(safeAccount));
+      localStorage.setItem("auto_ecole_logged_in", "true");
+      window.currentUser = safeAccount;
+      return safeAccount.id;
+    }
+    async function loadUserQuestion() {
+      const dict = t();
+      const contactVal = document.getElementById("forgotContact").value.trim();
+      const qInput = document.getElementById("forgotQuestionDisplay");
+
+      if (!contactVal) {
+        qInput.value = "";
+        qInput.placeholder = dict.forgotQuestionPlaceholder;
+        return;
+      }
+
+      const { data, error } = await db
+        .from(TABLE_NAME)
+        .select("security_question")
+        .eq("contact", contactVal)
+        .limit(1);
+
+      if (!error && data && data.length > 0 && data[0].security_question) {
+        qInput.value = data[0].security_question;
+      } else {
+        qInput.value = "";
+        qInput.placeholder = dict.forgotQuestionNotFound;
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const dict = t();
+      const userInput = document.getElementById("loginUser").value.trim();
+      const passInput = document.getElementById("loginPass").value;
+
+      const { data, error } = await db
+        .from(TABLE_NAME)
+        .select("*")
+        .or(`username.eq.${userInput},contact.eq.${userInput}`)
+        .eq("password", passInput)
+        .limit(1);
+
+      if (error || !data || data.length === 0) {
+        showMsg(dict.errLogin, "error");
+        return;
+      }
+
+      const uid = persistAccountSession(data[0]);
+      const query = uid != null ? `?uid=${encodeURIComponent(uid)}` : "";
+      window.location.href = `index.html${query}`;
+    }
+    async function handleRegister(e) {
+      e.preventDefault();
+      const dict = t();
+      const username = document.getElementById("regName").value.trim();
+      const contact = document.getElementById("regContact").value.trim();
+      const securityQuestion = document.getElementById("regQuestion").value.trim();
+      const securityAnswer = document.getElementById("regAnswer").value.trim().toLowerCase();
+      const password = document.getElementById("regPass").value;
+
+      const payload = {
+        username, contact,
+        security_question: securityQuestion,
+        security_answer: securityAnswer,
+        password
+      };
+
+      const { data, error } = await db
+        .from(TABLE_NAME)
+        .insert([payload])
+        .select()
+        .single();
+
+      if (error || !data) {
+        showMsg(error ? error.message : dict.errNoAccount, "error");
+        return;
+      }
+
+      const uid = persistAccountSession(data);
+      const query = uid != null ? `?uid=${encodeURIComponent(uid)}` : "";
+      window.location.href = `index.html${query}`;
+    }
+    async function handleResetPassword(e) {
+      e.preventDefault();
+      const dict = t();
+      const contact = document.getElementById("forgotContact").value.trim();
+      const answer = document.getElementById("forgotAnswer").value.trim().toLowerCase();
+      const newPassword = document.getElementById("newPass").value;
+
+      const { data: rows, error: findErr } = await db
+        .from(TABLE_NAME)
+        .select("*")
+        .eq("contact", contact)
+        .limit(1);
+
+      if (findErr || !rows || rows.length === 0) {
+        showMsg(dict.errForgotNoAcc, "error");
+        return;
+      }
+
+      const storedAnswer = (rows[0].security_answer || "").trim().toLowerCase();
+      if (!storedAnswer || answer !== storedAnswer) {
+        showMsg(dict.errForgotMismatch, "error");
+        return;
+      }
+
+      const { data: updatedRow, error: updErr } = await db
+        .from(TABLE_NAME)
+        .update({ password: newPassword })
+        .eq("id", rows[0].id)
+        .select()
+        .single();
+
+      if (updErr) {
+        showMsg(updErr.message, "error");
+        return;
+      }
+
+      localStorage.removeItem(LEGACY_ACCOUNT_KEY);
+      localStorage.setItem(ACCOUNT_KEY, JSON.stringify(updatedRow || { ...rows[0], password: newPassword }));
+      showView("loginView");
+      showMsg(dict.passUpdated, "info");
+    }
+
+    selectLanguage(currentLang);
+    document.getElementById("langDropdown").classList.remove("open");
+  </script>
+</body>
+</html>

@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="guard.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مترشحو امتحان الكرينو</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      background:
+        linear-gradient(rgba(243, 244, 246, 0.45), rgba(243, 244, 246, 0.45)),
+        url("./creneau-bg.jpg") center / cover fixed no-repeat;
+      color: #111827;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    .container { max-width: 1150px; margin: 0 auto; }
+    .card {
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border: 1px solid rgba(229, 231, 235, 0.8);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
+    h1 { margin: 0; font-size: 20px; color: #1e40af; }
+    body.dark-theme {
+      background:
+        linear-gradient(rgba(15, 23, 42, 0.52), rgba(15, 23, 42, 0.52)),
+        url("./creneau-bg.jpg") center / cover fixed no-repeat;
+      color: #f8fafc;
+    }
+    body.dark-theme .card {
+      background: rgba(30, 41, 59, 0.62);
+      border-color: rgba(71, 85, 105, 0.75);
+      color: #f8fafc;
+    }
+    body.dark-theme h1, body.dark-theme h2 { color: #60a5fa; }
+    body.dark-theme th { background: rgba(15, 23, 42, 0.76); color: #e2e8f0; }
+    body.dark-theme td { background: rgba(15, 23, 42, 0.42); }
+    body.dark-theme td, body.dark-theme th { border-color: rgba(51, 65, 85, 0.8); }
+    body.dark-theme input, body.dark-theme select { background: rgba(15, 23, 42, 0.82); color: #f8fafc; border-color: #475569; }
+    body.dark-theme .back-arrow, body.dark-theme .btn-secondary { background: rgba(51, 65, 85, 0.9); color: #f8fafc; }
+    body.dark-theme .custom-modal-box, body.dark-theme .sched-modal-box { background: rgba(30, 41, 59, 0.97); color: #f8fafc; border-color: #334155; }
+    body.dark-theme .custom-modal-msg { color: #e2e8f0; }
+    .back-arrow { background: rgba(229, 231, 235, 0.9); color: #111827; border: none; width: 40px; height: 40px; border-radius: 8px; font-size: 20px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .back-arrow:hover { background: #d1d5db; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .toolbar input { min-width: 240px; width: 100%; max-width: 360px; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 9px; font-size: 13.5px; background: rgba(255, 255, 255, 0.84); color: #111827; }
+    .toolbar input:focus { outline: none; border-color: #1e40af; }
+    .toolbar select { min-width: 170px; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 9px; font-size: 13.5px; background: rgba(255, 255, 255, 0.84); color: #111827; }
+    .toolbar select:focus { outline: none; border-color: #1e40af; }
+    .age-alert { display: none; margin-bottom: 14px; padding: 11px 14px; border-radius: 10px; background: rgba(254, 226, 226, 0.92); border: 1px solid #ef4444; color: #991b1b; font-size: 13.5px; font-weight: 700; text-align: center; }
+    .turned-18-chip { border: 1px solid #059669; background: #ecfdf5; color: #065f46; border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .turned-18-chip:hover { background: #d1fae5; }
+    body.dark-theme .turned-18-chip { background: rgba(6, 78, 59, 0.72); color: #a7f3d0; border-color: #34d399; }
+    .age-badge { display: inline-flex; align-items: center; gap: 5px; margin-right: 6px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; vertical-align: middle; }
+    html[dir="ltr"] .age-badge { margin-right: 0; margin-left: 6px; }
+    .age-badge.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .age-badge.under { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .age-badge.transitioned { background: #ecfdf5; color: #065f46; border: 1.5px dashed #10b981; }
+    .age-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .age-badge.ok .age-dot { background: #16a34a; }
+    .age-badge.under .age-dot { background: #dc2626; }
+    body.dark-theme .age-badge.ok { background: rgba(20, 83, 45, 0.72); color: #dcfce7; border-color: #22c55e; }
+    body.dark-theme .age-badge.under { background: rgba(127, 29, 29, 0.72); color: #fecaca; border-color: #f87171; }
+    body.dark-theme .age-badge.transitioned { background: rgba(6, 78, 59, 0.75); color: #a7f3d0; border-color: #34d399; }
+    .extra-alert-box { display: none; margin-bottom: 14px; padding: 12px 14px; border-radius: 10px; background: rgba(254, 243, 199, 0.92); border: 1px solid #f59e0b; color: #92400e; font-size: 13.5px; font-weight: 700; }
+    body.dark-theme .extra-alert-box { background: rgba(120, 53, 15, 0.68); border-color: #d97706; color: #fde68a; }
+    .extra-box { display: none; margin-bottom: 14px; padding: 12px 14px; border-radius: 10px; border: 1px dashed #1e40af; background: rgba(239, 246, 255, 0.68); }
+    body.dark-theme .extra-box { background: rgba(30, 58, 138, 0.38); border-color: #60a5fa; }
+    .extra-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+    .extra-rows { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; margin-top: 8px; }
+    .extra-hour-card { background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(203, 213, 225, 0.85); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    body.dark-theme .extra-hour-card { background: rgba(15, 23, 42, 0.72); border-color: rgba(71, 85, 105, 0.85); }
+    .extra-hour-title { font-size: 13px; font-weight: 800; color: #1e40af; }
+    body.dark-theme .extra-hour-title { color: #60a5fa; }
+    .extra-hour-fields { display: flex; flex-wrap: wrap; gap: 8px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px; border-bottom: 1px solid rgba(229, 231, 235, 0.85); text-align: right; white-space: nowrap; }
+    html[dir="ltr"] th, html[dir="ltr"] td { text-align: left; }
+    th { background: rgba(249, 250, 251, 0.74); font-weight: 700; color: #374151; }
+    td { background: rgba(255, 255, 255, 0.44); }
+    .unpaid-pill { display: inline-block; margin-top: 4px; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    body.dark-theme .unpaid-pill { background: rgba(127, 29, 29, 0.55); border-color: #f87171; color: #fecaca; }
+    .unpaid-summary { display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(254, 242, 242, 0.92); border: 1px solid #f87171; color: #991b1b; font-size: 13px; font-weight: 700; }
+    body.dark-theme .unpaid-summary { background: rgba(127, 29, 29, 0.55); border-color: #ef4444; color: #fecaca; }
+    select, input { padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; background: rgba(255, 255, 255, 0.88); color: #111827; }
+    select { font-weight: 600; cursor: pointer; }
+    .hours-pill { display: inline-block; background: rgba(239, 246, 255, 0.92); color: #1e40af; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .actions { display: flex; gap: 7px; align-items: center; }
+    .btn-sched { background: #fef3c7; color: #92400e; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-sched:hover { background: #fde68a; }
+    .btn-next { background: #dcfce7; color: #166534; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-next:hover { background: #bbf7d0; }
+    .btn-del { background: #fee2e2; color: #991b1b; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-del:hover { background: #fecaca; }
+    .btn-edit { background: #e0e7ff; color: #1e40af; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-edit:hover { background: #c7d2fe; }
+    .btn-primary { background: #1e40af; color: #fff; border: none; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary { background: rgba(229, 231, 235, 0.9); color: #111827; border: none; padding: 9px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .sched-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.62); backdrop-filter: blur(5px); z-index: 9500; align-items: center; justify-content: center; padding: 16px; }
+    .sched-modal-backdrop.open { display: flex; }
+    .sched-modal-box { width: min(980px, 100%); max-height: 90vh; overflow-y: auto; background: rgba(255, 255, 255, 0.97); color: #111827; border: 1px solid rgba(203, 213, 225, 0.95); border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4); }
+    .sched-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid rgba(229, 231, 235, 0.85); margin-bottom: 14px; }
+    .sched-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .sched-form.locked { opacity: 0.6; pointer-events: none; }
+    .slots-panel { margin-bottom: 14px; padding: 10px 12px; border-radius: 10px; background: rgba(248, 250, 252, 0.92); border: 1px solid rgba(203, 213, 225, 0.9); }
+    body.dark-theme .slots-panel { background: rgba(15, 23, 42, 0.78); border-color: rgba(71, 85, 105, 0.85); }
+    .slots-label { font-size: 12.5px; font-weight: 700; color: #1e40af; margin-bottom: 8px; }
+    body.dark-theme .slots-label { color: #60a5fa; }
+    .slots-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .slot-btn { border: 1px solid #86efac; background: #dcfce7; color: #166534; padding: 5px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .slot-btn:hover:not(:disabled) { background: #bbf7d0; }
+    .slot-btn.selected { background: #1e40af; border-color: #1e40af; color: #ffffff; }
+    .slot-btn.booked { background: #fee2e2; border-color: #fca5a5; color: #991b1b; opacity: 0.72; cursor: not-allowed; }
+    .cal-panel {
+      width: min(540px, 100%);
+      margin: 0 auto 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(248, 250, 252, 0.92);
+      border: 1px solid rgba(203, 213, 225, 0.92);
+    }
+    body.dark-theme .cal-panel {
+      background: rgba(15, 23, 42, 0.78);
+      border-color: rgba(71, 85, 105, 0.85);
+    }
+    .cal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .cal-nav { display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
+    .cal-nav button { border: 1px solid #cbd5e1; background: #fff; color: #0f172a; border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    body.dark-theme .cal-nav button { background: #1e293b; color: #f8fafc; border-color: #475569; }
+    .cal-legend { display: flex; gap: 8px; flex-wrap: wrap; font-size: 10.5px; font-weight: 700; }
+    .cal-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .cal-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .cal-dot.free { background: #16a34a; }
+    .cal-dot.partial { background: #eab308; }
+    .cal-dot.full { background: #dc2626; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .cal-dow { text-align: center; font-size: 10px; font-weight: 700; color: #64748b; padding: 1px 0; }
+    .cal-day { min-height: 40px; padding: 4px 2px; border-radius: 7px; border: 1px solid transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-weight: 700; }
+    .cal-day.free { background: rgba(22, 163, 74, 0.18); color: #15803d; border-color: #16a34a; }
+    .cal-day.partial { background: rgba(234, 179, 8, 0.22); color: #a16207; border-color: #eab308; }
+    .cal-day.full { background: rgba(220, 38, 38, 0.20); color: #b91c1c; border-color: #dc2626; }
+    .cal-day.active-day { outline: 2px solid #1e40af; outline-offset: 1px; }
+    .cal-day-num { font-size: 11.5px; line-height: 1.1; }
+    .cal-day-sub { font-size: 9.5px; line-height: 1.05; opacity: 0.95; }
+    .empty { text-align: center; padding: 24px; color: #374151; font-size: 14px; font-weight: 600; }
+    body.dark-theme .empty { color: #cbd5e1; }
+    .custom-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; padding: 16px; }
+    .custom-modal-backdrop.open { display: flex; }
+    .custom-modal-box { width: min(400px, 100%); background: rgba(255, 255, 255, 0.96); color: #111827; border: 1px solid #e5e7eb; border-radius: 16px; padding: 20px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); text-align: center; }
+    .custom-modal-title { margin: 0 0 8px; font-size: 17px; font-weight: 800; color: #1e40af; }
+    body.dark-theme .custom-modal-title { color: #60a5fa; }
+    .custom-modal-msg { margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: #374151; }
+    .custom-modal-actions { display: flex; gap: 10px; justify-content: center; }
+    .custom-modal-actions button { min-width: 105px; border: none; border-radius: 9px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-modal-cancel { background: #e5e7eb; color: #111827; }
+    body.dark-theme .btn-modal-cancel { background: #334155; color: #f8fafc; }
+    .btn-modal-confirm { background: #dc2626; color: #ffffff; }
+    .btn-modal-confirm:hover { background: #b91c1c; }
+    @media print { .no-print { display: none !important; } body { background: #fff; padding: 0; } .card { border: none; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card no-print">
+      <div class="top">
+        <h1 id="pageTitle">قائمة مترشحي امتحان الكرينو</h1>
+        <button type="button" class="back-arrow" id="backBtn" title="رجوع للصفحة الرئيسية" onclick="goBack()">←</button>
+      </div>
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="ابحث بالاسم أو رقم الهاتف..." oninput="render()" />
+        <select id="ageFilterSelect" onchange="render()">
+          <option value="all" id="optAgeAll">كل الأعمار</option>
+          <option value="18plus" id="optAge18Plus">18 سنة فأكثر</option>
+          <option value="under18" id="optAgeUnder18">أقل من 18 سنة</option>
+        </select>
+        <button type="button" class="btn-secondary" id="btnTurned18" onclick="openTurned18Modal()">بلغوا 18 حديثاً (0)</button>
+      </div>
+      <div class="age-alert" id="ageAlert"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-col="num">#</th><th data-col="name">الاسم واللقب</th><th data-col="phone">رقم الهاتف</th>
+              <th data-col="cat">الصنف</th><th data-col="hours">عدد الساعات</th><th data-col="fee">حقوق الامتحان</th>
+              <th data-col="status">حالة الكرينو</th><th data-col="actions">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="body"></tbody>
+        </table>
+        <div class="empty" id="emptyMsg" style="display:none;">لا يوجد مترشحون في امتحان الكرينو حالياً.</div>
+      </div>
+    </div>
+    <div class="sched-modal-backdrop" id="schedulePanel" onclick="if(event.target===this)closeSchedule()">
+      <div class="sched-modal-box">
+        <div class="sched-header">
+          <div><h2 id="schedTitle" style="margin:0; font-size:17px;">مواعيد المترشح</h2></div>
+          <div class="no-print" style="display:flex; gap:8px;">
+            <button type="button" class="btn-secondary" id="closeSchedBtn" onclick="closeSchedule()">غلق</button>
+          </div>
+        </div>
+        <div class="unpaid-summary no-print" id="unpaidSummaryBox"></div>
+        <div class="extra-alert-box no-print" id="time20Alert">
+          <div id="time20Text"></div>
+          <div style="margin-top:8px;"><button type="button" class="btn-primary" id="openExtraBtn" onclick="toggleExtraBox()">إضافة ساعات</button></div>
+        </div>
+        <div class="extra-box no-print" id="extraBox">
+          <div id="extraBoxLabel" style="font-weight:700; font-size:13px;"></div>
+          <form class="extra-form" onsubmit="addExtraHours(event)">
+            <input type="number" id="extraHoursInput" min="1" max="20" step="1" value="1" required style="width:105px;" oninput="renderExtraHourRows()" />
+            <label id="paidLabel" style="font-size:13px; font-weight:700;"></label>
+            <select id="extraPaidSelect"><option value="no" id="optUnpaid">لا</option><option value="yes" id="optPaid">نعم</option></select>
+            <div class="extra-rows" id="extraHoursRows"></div>
+            <button type="submit" class="btn-primary" id="confirmExtraBtn">إضافة</button>
+          </form>
+        </div>
+        <div class="cal-panel no-print">
+          <div class="cal-top">
+            <div class="cal-nav">
+              <button type="button" onclick="shiftCalendarMonth(-1)">‹</button>
+              <strong id="calMonthLabel"></strong>
+              <button type="button" onclick="shiftCalendarMonth(1)">›</button>
+            </div>
+            <div class="cal-legend">
+              <span><i class="cal-dot free"></i> <span id="calLegendFree">فارغ (0/12)</span></span>
+              <span><i class="cal-dot partial"></i> <span id="calLegendPartial">جزئي (1–11/12)</span></span>
+              <span><i class="cal-dot full"></i> <span id="calLegendFull">ممتلئ (12/12)</span></span>
+            </div>
+          </div>
+          <div class="cal-grid" id="creneauCalendarGrid"></div>
+        </div>
+        <form class="sched-form no-print" id="schedAddForm" onsubmit="addSession(event)">
+          <input type="hidden" id="editSessionId" value="" />
+          <input type="date" id="sessDate" required style="min-width:160px;" onchange="onSessDateChange()" />
+          <input type="text" id="sessTime" inputmode="decimal" pattern="[0-9:\-\s\/]+" required placeholder="الوقت (مثال: 09:00 - 10:00)" style="min-width:170px;" />
+          <input type="number" id="sessHours" value="0" readonly style="width:95px; opacity:0.85; cursor:not-allowed;" />
+          <select id="editExtraPaidSelect" style="display:none;"><option value="no">لا</option><option value="yes">نعم</option></select>
+          <button type="submit" class="btn-primary" id="addSessBtn">إضافة موعد</button>
+          <button type="button" class="btn-secondary" id="cancelSessEditBtn" style="display:none;" onclick="cancelSessionEdit()">إلغاء</button>
+        </form>
+        <div class="slots-panel no-print" id="mainSlotsPanel">
+          <div class="slots-label" id="mainSlotsLabel">الساعات المتاحة في اليوم المختار (07:00 - 19:00):</div>
+          <div class="slots-grid" id="mainSlotsGrid"></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-scol="num">#</th><th data-scol="date">التاريخ</th><th data-scol="time">الوقت</th>
+                <th data-scol="hours">الساعات</th><th data-scol="paid">حالة الدفع</th><th class="no-print" data-scol="del">حذف</th>
+              </tr>
+            </thead>
+            <tbody id="schedBody"></tbody>
+          </table>
+          <div class="empty" id="schedEmpty" style="display:none;">لا توجد مواعيد مسجلة لهذا المترشح بعد.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="custom-modal-backdrop" id="turned18ModalBackdrop" onclick="if(event.target===this)closeTurned18Modal()">
+    <div class="custom-modal-box" style="text-align:right; max-width:460px;">
+      <h3 class="custom-modal-title" id="turned18ModalTitle">مترشحون بلغوا 18 سنة حديثاً</h3>
+      <div id="turned18ModalList" style="margin:12px 0 18px; max-height:280px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
+      <div class="custom-modal-actions">
+        <button type="button" class="btn-modal-cancel" id="closeTurned18ModalBtn" onclick="closeTurned18Modal()">غلق</button>
+      </div>
+    </div>
+  </div>
+  <div class="custom-modal-backdrop" id="customModalBackdrop">
+    <div class="custom-modal-box">
+      <h3 class="custom-modal-title" id="customModalTitle">تأكيد العملية</h3>
+      <p class="custom-modal-msg" id="customModalMsg"></p>
+      <div class="custom-modal-actions">
+        <button type="button" class="btn-modal-cancel" id="customModalCancelBtn">إلغاء</button>
+        <button type="button" class="btn-modal-confirm" id="customModalConfirmBtn">تأكيد</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const SUPABASE_URL = "https://pbzjncigwdbdkmhxkhnc.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_w7RuiIx11c1mBi4L2-87Ew_RRpDyYib";
+    const db =
+      window.__supabaseClient ||
+      window.db ||
+      (window.__supabaseClient = window.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY));
+    const CANDIDATES_TABLE = "candidates";
+    const ACCOUNT_KEY_V1 = "auto_ecole_account_v1";
+    const ACCOUNT_KEY_LEGACY = "auto_ecole_account";
+    const DAILY_MAX_SLOTS = 12;
+    const DAILY_SLOTS = [
+      "07:00 - 08:00", "08:00 - 09:00", "09:00 - 10:00", "10:00 - 11:00",
+      "11:00 - 12:00", "12:00 - 13:00", "13:00 - 14:00", "14:00 - 15:00",
+      "15:00 - 16:00", "16:00 - 17:00", "17:00 - 18:00", "18:00 - 19:00"
+    ];
+
+    let activeUserId = null;
+    let licenseHolders = [];
+    let redBannerTimer = null;
+    let successToastTimer = null;
+    let calCursor = new Date();
+
+    function normalizeUserId(raw) {
+      if (raw === null || raw === undefined) return null;
+      const str = String(raw).trim();
+      if (!/^\d+$/.test(str)) return null;
+      const num = Number(str);
+      return Number.isSafeInteger(num) && num > 0 ? num : null;
+    }
+
+    async function resolveActiveUserId() {
+      const fromGuard = normalizeUserId(window.currentUser && window.currentUser.id);
+      if (fromGuard !== null) { activeUserId = fromGuard; return activeUserId; }
+      for (const key of [ACCOUNT_KEY_V1, ACCOUNT_KEY_LEGACY]) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const fromStorage = normalizeUserId(parsed && parsed.id);
+            if (fromStorage !== null) { activeUserId = fromStorage; return activeUserId; }
+          }
+        } catch (_) {}
+      }
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const uidFromUrl = normalizeUserId(params.get("uid") || params.get("user_id") || params.get("id"));
+        if (uidFromUrl !== null) {
+          const { data, error } = await db.from("school_users").select("id").eq("id", uidFromUrl).limit(1);
+          if (!error && Array.isArray(data) && data.length > 0) { activeUserId = normalizeUserId(data[0].id); return activeUserId; }
+        }
+      } catch (_) {}
+      activeUserId = null;
+      return null;
+    }
+
+    function normalizeSlotTime(raw) {
+      return String(raw || "").trim().replace(/\s+/g, " ").replace(/\s*[-–—]\s*/g, " - ");
+    }
+
+    function calcAgeAtDate(birthRaw, refDate = new Date()) {
+      if (!birthRaw) return null;
+      const dob = new Date(birthRaw);
+      const ref = refDate instanceof Date ? refDate : new Date(refDate);
+      if (Number.isNaN(dob.getTime()) || Number.isNaN(ref.getTime())) return null;
+      let age = ref.getFullYear() - dob.getFullYear();
+      const m = ref.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && ref.getDate() < dob.getDate())) age--;
+      return age;
+    }
+
+    function getCandidateAge(c) {
+      if (!c) return null;
+      const birthRaw = c.birth_date || c.dob || c.date_naissance || c.birthDate || c.birthdate || c.date_of_birth;
+      const ageFromDob = calcAgeAtDate(birthRaw, new Date());
+      if (ageFromDob !== null) return ageFromDob;
+      if (c.age !== undefined && c.age !== null && String(c.age).trim() !== "") {
+        const num = Number(c.age);
+        return Number.isNaN(num) ? null : num;
+      }
+      return null;
+    }
+
+    function getAgeAtCreatedAt(c) {
+      if (!c) return null;
+      const birthRaw = c.birth_date || c.dob || c.date_naissance || c.birthDate || c.birthdate || c.date_of_birth;
+      const createdRaw = c.created_at || c.registration_date;
+      if (!birthRaw || !createdRaw) return null;
+      return calcAgeAtDate(birthRaw, createdRaw);
+    }
+
+    function isTransitionedTo18(c) {
+      const ageNow = getCandidateAge(c);
+      const ageAtReg = getAgeAtCreatedAt(c);
+      return ageNow !== null && !Number.isNaN(ageNow) && ageNow >= 18 && ageAtReg !== null && !Number.isNaN(ageAtReg) && ageAtReg < 18;
+    }
+
+    function getTurned18Candidates() {
+      return candidates.filter(c => c.stage === "creneau" && isTransitionedTo18(c));
+    }
+
+    function quickSearchCandidate(term) {
+      const input = document.getElementById("searchInput");
+      if (!input) return;
+      input.value = term || "";
+      render();
+      input.focus();
+    }
+
+    function openTurned18Modal() {
+      const t = getDict();
+      const backdrop = document.getElementById("turned18ModalBackdrop");
+      const listEl = document.getElementById("turned18ModalList");
+      if (!backdrop || !listEl) return;
+      const list = getTurned18Candidates();
+      if (!list.length) {
+        listEl.innerHTML = `<div style="text-align:center; padding:14px; color:#64748b; font-weight:700;">${t.turned18Empty}</div>`;
+      } else {
+        listEl.innerHTML = list.map(c => {
+          const fullName = String(c.full_name || c.name || "").trim();
+          const safeName = fullName.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+          return `<button type="button" class="turned-18-chip" style="width:100%; text-align:${t.dir === "rtl" ? "right" : "left"};" onclick="selectTurned18FromModal('${safeName}')">${fullName || "-"}</button>`;
+        }).join("");
+      }
+      backdrop.classList.add("open");
+    }
+
+    function closeTurned18Modal() {
+      const backdrop = document.getElementById("turned18ModalBackdrop");
+      if (backdrop) backdrop.classList.remove("open");
+    }
+
+    function selectTurned18FromModal(fullName) {
+      closeTurned18Modal();
+      quickSearchCandidate(fullName);
+    }
+    function showRedBanner(msg) {
+      let banner = document.getElementById("redAlertBanner");
+      if (!banner) {
+        banner = document.createElement("div");
+        banner.id = "redAlertBanner";
+        banner.style.cssText = `
+          position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 10001;
+          background-color: #dc2626; color: #ffffff; padding: 12px 20px; border-radius: 10px;
+          box-shadow: 0 8px 24px rgba(220, 38, 38, 0.35); font-family: inherit; font-size: 14px;
+          font-weight: 600; text-align: center; max-width: 92%; line-height: 1.5;
+        `;
+        document.body.appendChild(banner);
+      }
+      banner.textContent = msg;
+      banner.style.display = "block";
+      if (redBannerTimer) clearTimeout(redBannerTimer);
+      redBannerTimer = setTimeout(() => { banner.style.display = "none"; }, 4000);
+    }
+
+    function showSuccessToast(msg) {
+      let toast = document.getElementById("successToast");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "successToast";
+        toast.style.cssText = `
+          position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 10001;
+          background-color: #16a34a; color: #ffffff; padding: 12px 22px; border-radius: 10px;
+          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3); font-family: inherit; font-size: 14px;
+          font-weight: 700; text-align: center; max-width: 92%; opacity: 0;
+          transition: opacity 0.25s ease;
+        `;
+        document.body.appendChild(toast);
+      }
+      toast.textContent = msg;
+      toast.style.opacity = "1";
+      if (successToastTimer) clearTimeout(successToastTimer);
+      successToastTimer = setTimeout(() => { toast.style.opacity = "0"; }, 3000);
+    }
+    const LANG_KEY = "auto_ecole_lang_v1";
+    const THEME_KEY = "auto_ecole_theme_v1";
+    const TOTAL_HOURS = 20;
+    const creneauDict = {
+      ar: {
+        dir: "rtl", currency: "دج", unit: "سا", docTitle: "مترشحو امتحان الكرينو", pageTitle: "قائمة مترشحي امتحان الكرينو",
+        backTitle: "رجوع للصفحة الرئيسية", searchPlaceholder: "ابحث بالاسم أو رقم الهاتف...",
+        ageFilterAll: "كل الأعمار", ageFilter18Plus: "18 سنة فأكثر", ageFilterUnder18: "أقل من 18 سنة",
+        turned18Btn: (n) => `بلغوا 18 حديثاً (${n})`, turned18Title: "مترشحون بلغوا 18 سنة حديثاً",
+        turned18Empty: "لا يوجد مترشحون بلغوا 18 سنة حديثاً حالياً.",
+        emptyMsg: "لا يوجد مترشحون في امتحان الكرينو حالياً.", modalTitle: "تأكيد العملية", modalConfirm: "تأكيد",
+        modalCancel: "إلغاء", confirmDel: "هل أنتِ متأكدة من حذف هذا المترشح؟",
+        limitReachedBlock: "تم بلوغ الحد الأقصى (20 ساعة). لا يمكن إضافة حصص جديدة من هنا.",
+        dbError: "حدث خطأ أثناء الاتصال بقاعدة البيانات: ", ageAlertPrefix: "تنبيه: المترشح", ageAlertSuffix: "لم يبلغ 18 سنة بعد",
+        extraDateTimeRequired: "يرجى تحديد التاريخ والوقت لكل ساعة.",
+        slotBookedMsg: "الساعة محجوزة .",
+        moveNeedPassAndFee: "لا يمكن نقل المترشح إلى السياقة إلا بعد النجاح في امتحان الكرينو ودفع حقوق الامتحان .",
+        moveSuccessToast: "تم نقل المترشح بنجاح",
+        deleteDbError: "تعذر حذف المترشح من قاعدة البيانات.",
+        extraHourPrefix: "الساعة",
+        cols: { num: "#", name: "الاسم واللقب", phone: "رقم الهاتف", cat: "الصنف", hours: "عدد الساعات", fee: "حقوق الامتحان", status: "حالة الكرينو", actions: "إجراءات" },
+        yes: "نعم", no: "لا", pass: "ناجح", fail: "راسب", schedBtn: "المواعيد", nextBtn: "السياقة ←", delBtn: "حذف", editBtn: "تعديل",
+        hoursCell: (used, total, rem, unit) => `${used}/${total} ${unit} (باقي ${rem})`, schedTitle: (name) => `مواعيد المترشح: ${name}`,
+        time20Msg: () => `تنبيه: انتهت 20 ساعة الخاصة بك، ولا يمكن إضافة حصص جديدة. يرجى إضافة ساعات.`,
+        openExtraBtn: "إضافة ساعات", extraBoxLabel: "إضافة ساعات إضافية", paidLabel: "هل تم الدفع؟ ", confirmExtraBtn: "إضافة",
+        closeBtn: "غلق", timePlaceholder: "الوقت (مثال: 09:00 - 10:00)", addSessBtn: "إضافة موعد", updateSessBtn: "تحديث موعد",
+        calLegendFree: "فارغ (0/12)", calLegendPartial: "جزئي (1–11/12)", calLegendFull: "ممتلئ (12/12)",
+        cancelSessEditBtn: "إلغاء", schedEmpty: "لا توجد مواعيد مسجلة لهذا المترشح بعد.",
+        slotsLabel: "الساعات المتاحة في اليوم المختار (07:00 - 19:00):", slotsPickDate: "اختر تاريخاً لعرض الساعات المتاحة.",
+        unpaidPill: (total, unit) => total > 0 ? `ساعات إضافية غير مدفوعة: ${total} ${unit}` : "",
+        unpaidBadge: (creneauUnpaid, drivingUnpaid, unit) => {
+          const parts = [];
+          if (creneauUnpaid > 0) parts.push(`كرينو غير مدفوع: ${creneauUnpaid} ${unit}`);
+          if (drivingUnpaid > 0) parts.push(`سياقة غير مدفوعة: ${drivingUnpaid} ${unit}`);
+          return parts.join(" | ");
+        },
+        scols: { num: "#", date: "التاريخ", time: "الوقت", hours: "الساعات", paid: "حالة الدفع", del: "حذف" }
+      },
+      fr: {
+        calLegendFree: "Libre (0/12)", calLegendPartial: "Partiel (1–11/12)", calLegendFull: "Complet (12/12)",
+        dir: "ltr", currency: "DA", unit: "h", docTitle: "Candidats examen Créneau", pageTitle: "Liste des candidats à l'examen du créneau",
+        backTitle: "Retour à l'accueil", searchPlaceholder: "Rechercher par nom ou téléphone...",
+        ageFilterAll: "Tous les âges", ageFilter18Plus: "18 ans et plus", ageFilterUnder18: "Moins de 18 ans",
+        turned18Btn: (n) => `Ont eu 18 ans (${n})`, turned18Title: "Candidats ayant atteint 18 ans",
+        turned18Empty: "Aucun candidat n'a atteint 18 ans récemment.",
+        emptyMsg: "Aucun candidat à l'examen du créneau pour le moment.", modalTitle: "Confirmation", modalConfirm: "Confirmer",
+        modalCancel: "Annuler", confirmDel: "Voulez-vous vraiment supprimer ce candidat ?",
+        limitReachedBlock: "Limite de 20 heures atteinte. Impossible d'ajouter de nouvelles séances ici.",
+        dbError: "Erreur de base de données : ", ageAlertPrefix: "Alerte : le candidat", ageAlertSuffix: "n'a pas encore 18 ans",
+        extraDateTimeRequired: "Veuillez indiquer la date et l'heure pour chaque heure.",
+        slotBookedMsg: "Créneau déjà réservé.",
+        moveNeedPassAndFee: "Impossible de transférer le candidat en conduite avant la réussite au créneau et le paiement des frais.",
+        moveSuccessToast: "Candidat transféré avec succès",
+        deleteDbError: "Impossible de supprimer le candidat de la base de données.",
+        extraHourPrefix: "Heure",
+        cols: { num: "#", name: "Nom et prénom", phone: "Téléphone", cat: "Catégorie", hours: "Heures", fee: "Frais d'examen", status: "État créneau", actions: "Actions" },
+        yes: "Oui", no: "Non", pass: "Admis", fail: "Ajourné", schedBtn: "Séances", nextBtn: "Conduite →", delBtn: "Supprimer", editBtn: "Modifier",
+        hoursCell: (used, total, rem, unit) => `${used}/${total} ${unit} (reste ${rem})`, schedTitle: (name) => `Séances du candidat : ${name}`,
+        time20Msg: () => `Alerte : vos 20 heures sont terminées, impossible d'ajouter de nouvelles séances. Veuillez ajouter des heures.`,
+        openExtraBtn: "Ajouter heures", extraBoxLabel: "Ajouter des heures supplémentaires", paidLabel: "Payée ?", confirmExtraBtn: "Ajouter",
+        closeBtn: "Fermer", timePlaceholder: "Horaire (ex. : 09:00 - 10:00)", addSessBtn: "Ajouter séance", updateSessBtn: "Mettre à jour",
+        cancelSessEditBtn: "Annuler", schedEmpty: "Aucune séance enregistrée pour ce candidat pour le moment.",
+        slotsLabel: "Créneaux disponibles pour la date choisie (07:00 - 19:00) :", slotsPickDate: "Choisissez une date pour afficher les créneaux.",
+        unpaidPill: (total, unit) => total > 0 ? `Heures suppl. impayées : ${total} ${unit}` : "",
+        unpaidBadge: (creneauUnpaid, drivingUnpaid, unit) => {
+          const parts = [];
+          if (creneauUnpaid > 0) parts.push(`Créneau impayé : ${creneauUnpaid} ${unit}`);
+          if (drivingUnpaid > 0) parts.push(`Conduite impayée : ${drivingUnpaid} ${unit}`);
+          return parts.join(" | ");
+        },
+        scols: { num: "#", date: "Date", time: "Horaire", hours: "Heures", paid: "État du paiement", del: "Supprimer" }
+      },
+      en: {
+        calLegendFree: "Free (0/12)", calLegendPartial: "Partial (1–11/12)", calLegendFull: "Full (12/12)",
+        dir: "ltr", currency: "DZD", unit: "h", docTitle: "Maneuver exam candidates", pageTitle: "Maneuver exam candidates list",
+        backTitle: "Back to home", searchPlaceholder: "Search by name or phone...",
+        ageFilterAll: "All ages", ageFilter18Plus: "18+ years", ageFilterUnder18: "Under 18",
+        turned18Btn: (n) => `Turned 18 (${n})`, turned18Title: "Candidates who turned 18",
+        turned18Empty: "No candidates turned 18 recently.",
+        emptyMsg: "No maneuver exam candidates right now.", modalTitle: "Confirmation", modalConfirm: "Confirm",
+        modalCancel: "Cancel", confirmDel: "Are you sure you want to delete this candidate?",
+        limitReachedBlock: "20-hour limit reached. Cannot add new sessions from here.",
+        dbError: "Database error: ", ageAlertPrefix: "Warning: candidate", ageAlertSuffix: "is not 18 yet",
+        extraDateTimeRequired: "Please select the date and time for each hour.",
+        slotBookedMsg: "Time slot is already booked.",
+        moveNeedPassAndFee: "Cannot move the candidate to driving until passing the maneuver exam and paying the exam fee.",
+        moveSuccessToast: "Candidate moved successfully",
+        deleteDbError: "Failed to delete the candidate from the database.",
+        extraHourPrefix: "Hour",
+        cols: { num: "#", name: "Full name", phone: "Phone", cat: "Category", hours: "Hours", fee: "Exam fee", status: "Maneuver status", actions: "Actions" },
+        yes: "Yes", no: "No", pass: "Passed", fail: "Failed", schedBtn: "Schedule", nextBtn: "Driving →", delBtn: "Delete", editBtn: "Edit",
+        hoursCell: (used, total, rem, unit) => `${used}/${total} ${unit} (${rem} left)`, schedTitle: (name) => `Candidate schedule: ${name}`,
+        time20Msg: () => `Alert: your 20 hours are finished, cannot add new sessions. Please add hours.`,
+        openExtraBtn: "Add hours", extraBoxLabel: "Add extra hours", paidLabel: "Paid?", confirmExtraBtn: "Add",
+        closeBtn: "Close", timePlaceholder: "Time (e.g. 09:00 - 10:00)", addSessBtn: "Add session", updateSessBtn: "Update session",
+        cancelSessEditBtn: "Cancel", schedEmpty: "No sessions recorded for this candidate yet.",
+        slotsLabel: "Available slots for selected date (07:00 - 19:00):", slotsPickDate: "Pick a date to view available slots.",
+        unpaidPill: (total, unit) => total > 0 ? `Unpaid extra hours: ${total} ${unit}` : "",
+        unpaidBadge: (creneauUnpaid, drivingUnpaid, unit) => {
+          const parts = [];
+          if (creneauUnpaid > 0) parts.push(`Unpaid creneau: ${creneauUnpaid} ${unit}`);
+          if (drivingUnpaid > 0) parts.push(`Unpaid driving: ${drivingUnpaid} ${unit}`);
+          return parts.join(" | ");
+        },
+        scols: { num: "#", date: "Date", time: "Time", hours: "Hours", paid: "Payment status", del: "Delete" }
+      }
+    };
+    let candidates = [];
+    let currentLang = localStorage.getItem(LANG_KEY) || "ar";
+    let currentTheme = localStorage.getItem(THEME_KEY) || "light";
+    let activeCandidateId = null;
+
+    function getDict() { return creneauDict[currentLang] || creneauDict.ar; }
+
+    function showConfirmModal(message) {
+      const t = getDict();
+      const backdrop = document.getElementById("customModalBackdrop");
+      const titleEl = document.getElementById("customModalTitle");
+      const msgEl = document.getElementById("customModalMsg");
+      const cancelBtn = document.getElementById("customModalCancelBtn");
+      const confirmBtn = document.getElementById("customModalConfirmBtn");
+      if (!backdrop || !titleEl || !msgEl || !cancelBtn || !confirmBtn) return Promise.resolve(false);
+      titleEl.textContent = t.modalTitle; msgEl.textContent = message;
+      cancelBtn.textContent = t.modalCancel; confirmBtn.textContent = t.modalConfirm;
+      backdrop.classList.add("open");
+      return new Promise((resolve) => {
+        const cleanup = (result) => {
+          backdrop.classList.remove("open"); cancelBtn.onclick = null; confirmBtn.onclick = null; backdrop.onclick = null;
+          resolve(result);
+        };
+        cancelBtn.onclick = () => cleanup(false);
+        confirmBtn.onclick = () => cleanup(true);
+        backdrop.onclick = (e) => { if (e.target === backdrop) cleanup(false); };
+      });
+    }
+
+    function getSessionsArray(c) {
+      if (!c) return [];
+      if (Array.isArray(c.sessions)) return c.sessions;
+      if (Array.isArray(c.creneau_sessions)) return c.creneau_sessions;
+      if (typeof c.sessions === "string") { try { const p = JSON.parse(c.sessions); return Array.isArray(p) ? p : []; } catch (_) { return []; } }
+      return [];
+    }
+
+    function getExtraSessionsArray(c) {
+      if (!c) return [];
+      if (Array.isArray(c.extraSessions)) return c.extraSessions;
+      if (Array.isArray(c.extra_sessions)) return c.extra_sessions;
+      if (typeof c.extraSessions === "string") { try { const p = JSON.parse(c.extraSessions); return Array.isArray(p) ? p : []; } catch (_) { return []; } }
+      return [];
+    }
+
+    function getDrivingExtraArray(c) {
+      if (!c) return [];
+      if (Array.isArray(c.driving_extra_sessions)) return c.driving_extra_sessions;
+      if (Array.isArray(c.drivingExtraSessions)) return c.drivingExtraSessions;
+      return [];
+    }
+
+    function getUnpaidExtraSummary(c) {
+      const creneauUnpaid = getExtraSessionsArray(c).filter(s => s && s.paid !== true).reduce((sum, s) => sum + (Number(s.hours) > 0 ? Number(s.hours) : 1), 0);
+      const drivingUnpaid = getDrivingExtraArray(c).filter(s => s && s.paid !== true).reduce((sum, s) => sum + (Number(s.hours) > 0 ? Number(s.hours) : 1), 0);
+      return { creneauUnpaid, drivingUnpaid, totalUnpaid: creneauUnpaid + drivingUnpaid };
+    }
+
+    function getBookedSlotsForDate(date, ignoreCandidateId = null, ignoreSessionId = null) {
+      const cleanDate = String(date || "").trim();
+      const booked = new Set();
+      if (!cleanDate) return booked;
+      candidates.forEach(cand => {
+        const all = [...getSessionsArray(cand), ...getExtraSessionsArray(cand), ...(Array.isArray(cand.driving_sessions) ? cand.driving_sessions : []), ...getDrivingExtraArray(cand)];
+        all.forEach(s => {
+          if (ignoreCandidateId && ignoreSessionId && String(cand.id) === String(ignoreCandidateId) && String(s?.id) === String(ignoreSessionId)) return;
+          if (String(s?.date || "").trim() === cleanDate) booked.add(normalizeSlotTime(s?.time || ""));
+        });
+      });
+      licenseHolders.forEach(h => {
+        (Array.isArray(h?.extra_slots) ? h.extra_slots : []).forEach(s => {
+          if (String(s?.date || "").trim() === cleanDate) booked.add(normalizeSlotTime(s?.time || ""));
+        });
+      });
+      return booked;
+    }
+
+    function getBookedCountsByDateForMonth(year, month0) {
+      const counts = {};
+      const prefix = `${year}-${String(month0 + 1).padStart(2, "0")}-`;
+      const seenPerDate = {};
+      const addSlot = (dateStr, timeStr) => {
+        const dt = String(dateStr || "").trim();
+        if (!dt.startsWith(prefix)) return;
+        const slotKey = normalizeSlotTime(timeStr) || `slot_${Math.random()}`;
+        if (!seenPerDate[dt]) seenPerDate[dt] = new Set();
+        seenPerDate[dt].add(slotKey);
+      };
+      candidates.forEach(cand => {
+        const all = [...getSessionsArray(cand), ...getExtraSessionsArray(cand), ...(Array.isArray(cand.driving_sessions) ? cand.driving_sessions : []), ...getDrivingExtraArray(cand)];
+        all.forEach(s => addSlot(s?.date, s?.time));
+      });
+      licenseHolders.forEach(h => {
+        (Array.isArray(h?.extra_slots) ? h.extra_slots : []).forEach(s => addSlot(s?.date, s?.time));
+      });
+      Object.keys(seenPerDate).forEach(dt => { counts[dt] = seenPerDate[dt].size; });
+      return counts;
+    }
+
+    function shiftCalendarMonth(delta) {
+      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + delta, 1);
+      renderCreneauCalendar();
+    }
+
+    function renderCreneauCalendar() {
+      const grid = document.getElementById("creneauCalendarGrid");
+      const label = document.getElementById("calMonthLabel");
+      if (!grid || !label) return;
+      const year = calCursor.getFullYear();
+      const month0 = calCursor.getMonth();
+      label.textContent = `${year}-${String(month0 + 1).padStart(2, "0")}`;
+      const selectedDate = String(document.getElementById("sessDate")?.value || "").trim();
+      const counts = getBookedCountsByDateForMonth(year, month0);
+      const dows = currentLang === "fr"
+        ? ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"]
+        : currentLang === "en"
+          ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+          : ["الاحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+      const firstWeekday = new Date(year, month0, 1).getDay();
+      const daysInMonth = new Date(year, month0 + 1, 0).getDate();
+      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join("");
+      for (let i = 0; i < firstWeekday; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${year}-${String(month0 + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const used = Math.max(0, Number(counts[iso] || 0));
+        const status = used <= 0 ? "free" : (used >= DAILY_MAX_SLOTS ? "full" : "partial");
+        const activeCls = selectedDate === iso ? " active-day" : "";
+        html += `<button type="button" class="cal-day ${status}${activeCls}" onclick="selectCalendarDate('${iso}')"><span class="cal-day-num">${d}</span><span class="cal-day-sub">${used}/${DAILY_MAX_SLOTS}</span></button>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function selectCalendarDate(iso) {
+      const dateInput = document.getElementById("sessDate");
+      if (dateInput) dateInput.value = iso;
+      const parts = String(iso || "").split("-");
+      if (parts.length === 3) calCursor = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+      renderCreneauCalendar();
+      renderMainSlots();
+    }
+
+    function onSessDateChange() {
+      const val = String(document.getElementById("sessDate")?.value || "").trim();
+      const parts = val.split("-");
+      if (parts.length === 3) calCursor = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+      renderCreneauCalendar();
+      renderMainSlots();
+    }
+    function renderMainSlots() {
+      const grid = document.getElementById("mainSlotsGrid");
+      const label = document.getElementById("mainSlotsLabel");
+      const dateVal = String(document.getElementById("sessDate")?.value || "").trim();
+      const currentTime = normalizeSlotTime(document.getElementById("sessTime")?.value || "");
+      const editRaw = document.getElementById("editSessionId")?.value || "";
+      const [, editTargetId] = editRaw ? editRaw.split(":") : [];
+      const t = getDict();
+      if (!grid || !label) return;
+      label.textContent = t.slotsLabel;
+      grid.innerHTML = "";
+      if (!dateVal) { grid.innerHTML = `<span style="font-size:12px; color:#64748b;">${t.slotsPickDate}</span>`; return; }
+      const booked = getBookedSlotsForDate(dateVal, activeCandidateId, editTargetId || null);
+      DAILY_SLOTS.forEach(slot => {
+        const isBooked = booked.has(slot);
+        const isSelected = currentTime === slot && !isBooked;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `slot-btn${isBooked ? " booked" : ""}${isSelected ? " selected" : ""}`;
+        btn.textContent = slot;
+        btn.disabled = isBooked;
+        if (!isBooked) {
+          btn.onclick = () => {
+            const timeInput = document.getElementById("sessTime");
+            if (timeInput) timeInput.value = slot;
+            renderMainSlots();
+          };
+        }
+        grid.appendChild(btn);
+      });
+    }
+
+    function getNextAutoHours(c) {
+      const baseCount = getSessionsArray(c).reduce((sum, s) => sum + (Number(s?.hours) > 0 ? Number(s.hours) : 1), 0);
+      const extraCount = getExtraSessionsArray(c).reduce((sum, s) => sum + (Number(s?.hours) > 0 ? Number(s.hours) : 1), 0);
+      return baseCount + extraCount;
+    }
+
+    function syncSessHoursInput(c) {
+      const sessHours = document.getElementById("sessHours");
+      if (sessHours) sessHours.value = String(getNextAutoHours(c));
+    }
+
+    function applyThemeAndLang() {
+      currentLang = localStorage.getItem(LANG_KEY) || "ar";
+      currentTheme = localStorage.getItem(THEME_KEY) || "light";
+      const t = getDict();
+      document.documentElement.lang = currentLang; document.documentElement.dir = t.dir; document.title = t.docTitle;
+      document.body.classList.toggle("dark-theme", currentTheme === "dark");
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt("pageTitle", t.pageTitle); setTxt("closeSchedBtn", t.closeBtn); setTxt("openExtraBtn", t.openExtraBtn);
+      setTxt("extraBoxLabel", t.extraBoxLabel); setTxt("paidLabel", t.paidLabel); setTxt("optUnpaid", t.no);
+      setTxt("optPaid", t.yes); setTxt("confirmExtraBtn", t.confirmExtraBtn); setTxt("emptyMsg", t.emptyMsg); setTxt("schedEmpty", t.schedEmpty);
+      setTxt("optAgeAll", t.ageFilterAll); setTxt("optAge18Plus", t.ageFilter18Plus); setTxt("optAgeUnder18", t.ageFilterUnder18);
+      setTxt("turned18ModalTitle", t.turned18Title); setTxt("closeTurned18ModalBtn", t.closeBtn);
+      setTxt("calLegendFree", t.calLegendFree);
+      setTxt("calLegendPartial", t.calLegendPartial);
+      setTxt("calLegendFull", t.calLegendFull);
+      setTxt("customModalTitle", t.modalTitle);
+      setTxt("customModalCancelBtn", t.modalCancel);
+      setTxt("customModalConfirmBtn", t.modalConfirm);
+      const editSel = document.getElementById("editExtraPaidSelect");
+      if (editSel && editSel.options.length >= 2) { editSel.options[0].textContent = t.no; editSel.options[1].textContent = t.yes; }
+      const backBtn = document.getElementById("backBtn"); if (backBtn) backBtn.title = t.backTitle;
+      const searchInput = document.getElementById("searchInput"); if (searchInput) searchInput.placeholder = t.searchPlaceholder;
+      const sessTime = document.getElementById("sessTime"); if (sessTime) sessTime.placeholder = t.timePlaceholder;
+      const isEditingSess = Boolean(document.getElementById("editSessionId")?.value);
+      setTxt("addSessBtn", isEditingSess ? t.updateSessBtn : t.addSessBtn); setTxt("cancelSessEditBtn", t.cancelSessEditBtn);
+      document.querySelectorAll("th[data-col]").forEach(th => { const k = th.getAttribute("data-col"); if (t.cols[k]) th.textContent = t.cols[k]; });
+      document.querySelectorAll("th[data-scol]").forEach(th => { const k = th.getAttribute("data-scol"); if (t.scols[k]) th.textContent = t.scols[k]; });
+      renderExtraHourRows();
+      renderCreneauCalendar();
+      renderMainSlots();
+    }
+
+    function goBack() {
+      const uid = activeUserId ?? normalizeUserId(window.currentUser && window.currentUser.id) ?? new URLSearchParams(window.location.search).get("uid");
+      const query = uid != null && String(uid).trim() !== "" ? `?uid=${encodeURIComponent(String(uid).trim())}` : "";
+      window.location.href = `index.html${query}`;
+    }
+
+    async function fetchCandidates() {
+      const t = getDict();
+      const uid = await resolveActiveUserId();
+      if (uid === null) { candidates = []; licenseHolders = []; render(); return; }
+      const [candRes, holdersRes] = await Promise.all([
+        db.from(CANDIDATES_TABLE).select("*").eq("user_id", uid).order("id", { ascending: false }),
+        db.from("license_holders").select("extra_slots").eq("user_id", uid)
+      ]);
+      if (candRes.error) { showRedBanner(t.dbError + candRes.error.message); return; }
+      candidates = Array.isArray(candRes.data) ? candRes.data.map(item => ({
+        ...item, sessions: getSessionsArray(item), extraSessions: getExtraSessionsArray(item)
+      })) : [];
+      licenseHolders = (!holdersRes.error && Array.isArray(holdersRes.data)) ? holdersRes.data : [];
+      render();
+    }
+
+    async function persistCandidateSchedule(c) {
+      const t = getDict();
+      const uid = await resolveActiveUserId();
+      if (uid === null) return false;
+      const sessionsList = getSessionsArray(c);
+      const extraList = getExtraSessionsArray(c);
+      c.sessions = sessionsList; c.extraSessions = extraList;
+      const { error } = await db.from(CANDIDATES_TABLE).update({ sessions: sessionsList, extraSessions: extraList }).eq("id", Number(c.id)).eq("user_id", uid);
+      if (error) { showRedBanner(t.dbError + error.message); return false; }
+      return true;
+    }
+
+    function getUsedHours(c) {
+      if (!c || typeof c !== "object") return 0;
+      const baseHours = getSessionsArray(c).reduce((sum, s) => sum + (Number(s?.hours) > 0 ? Number(s.hours) : 1), 0);
+      const extraHours = getExtraSessionsArray(c).reduce((sum, s) => sum + (Number(s?.hours) > 0 ? Number(s.hours) : 1), 0);
+      return baseHours + extraHours;
+    }
+
+    function renderExtraHourRows() {
+      const countInput = document.getElementById("extraHoursInput");
+      const container = document.getElementById("extraHoursRows");
+      if (!countInput || !container) return;
+      const t = getDict();
+      const count = Math.max(1, Math.min(20, parseInt(countInput.value, 10) || 1));
+      const prevValues = [...container.querySelectorAll(".extra-hour-card")].map(card => ({
+        date: card.querySelector(".extra-date")?.value || "",
+        time: card.querySelector(".extra-time")?.value || ""
+      }));
+      container.innerHTML = "";
+      for (let i = 1; i <= count; i++) {
+        const card = document.createElement("div");
+        card.className = "extra-hour-card";
+        const initDate = prevValues[i - 1]?.date || "";
+        const initTime = normalizeSlotTime(prevValues[i - 1]?.time || "");
+        const booked = getBookedSlotsForDate(initDate);
+        const slotBtns = initDate
+          ? DAILY_SLOTS.map(slot => {
+              const isBooked = booked.has(slot);
+              const isSel = initTime === slot && !isBooked;
+              return `<button type="button" class="slot-btn${isBooked ? " booked" : ""}${isSel ? " selected" : ""}" ${isBooked ? "disabled" : ""} data-slot="${slot}">${slot}</button>`;
+            }).join("")
+          : `<span style="font-size:11.5px; color:#64748b;">${t.slotsPickDate}</span>`;
+        card.innerHTML = `
+          <div class="extra-hour-title">${t.extraHourPrefix} ${i}</div>
+          <div class="extra-hour-fields">
+            <input type="date" class="extra-date" required style="flex:1; min-width:135px;" />
+            <input type="text" class="extra-time" inputmode="decimal" pattern="[0-9:\\-\\s\\/]+" required placeholder="${t.timePlaceholder}" style="flex:1; min-width:145px;" />
+          </div>
+          <div class="slots-grid extra-slots-grid">${slotBtns}</div>
+        `;
+        const dateEl = card.querySelector(".extra-date");
+        const timeEl = card.querySelector(".extra-time");
+        if (initDate) dateEl.value = initDate;
+        if (prevValues[i - 1]?.time) timeEl.value = prevValues[i - 1].time;
+        dateEl.addEventListener("change", () => {
+          const d = dateEl.value;
+          const b = getBookedSlotsForDate(d);
+          const grid = card.querySelector(".extra-slots-grid");
+          grid.innerHTML = d ? DAILY_SLOTS.map(slot => `<button type="button" class="slot-btn${b.has(slot) ? " booked" : ""}" ${b.has(slot) ? "disabled" : ""} data-slot="${slot}">${slot}</button>`).join("") : `<span style="font-size:11.5px; color:#64748b;">${t.slotsPickDate}</span>`;
+          bindExtraSlots(card, timeEl);
+        });
+        bindExtraSlots(card, timeEl);
+        container.appendChild(card);
+      }
+    }
+
+    function bindExtraSlots(card, timeEl) {
+      card.querySelectorAll(".extra-slots-grid .slot-btn:not(.booked)").forEach(btn => {
+        btn.onclick = () => {
+          timeEl.value = btn.getAttribute("data-slot") || "";
+          card.querySelectorAll(".extra-slots-grid .slot-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+        };
+      });
+    }
+
+    function toggleExtraBox() {
+      const box = document.getElementById("extraBox");
+      if (!box) return;
+      const nextOpen = box.style.display !== "block";
+      box.style.display = nextOpen ? "block" : "none";
+      if (nextOpen) renderExtraHourRows();
+    }
+
+    async function addExtraHours(e) {
+      e.preventDefault();
+      const t = getDict();
+      const c = candidates.find(x => String(x.id) === String(activeCandidateId));
+      if (!c) return;
+      const hrs = Math.max(1, parseInt(document.getElementById("extraHoursInput").value, 10) || 1);
+      const paid = document.getElementById("extraPaidSelect").value === "yes";
+      const cards = [...document.querySelectorAll("#extraHoursRows .extra-hour-card")];
+      if (cards.length !== hrs) { renderExtraHourRows(); return; }
+      const newEntries = [];
+      for (let i = 0; i < cards.length; i++) {
+        const date = String(cards[i].querySelector(".extra-date")?.value || "").trim();
+        const time = String(cards[i].querySelector(".extra-time")?.value || "").trim();
+        const cleanTime = normalizeSlotTime(time);
+        if (!date || !cleanTime) { showRedBanner(t.extraDateTimeRequired); return; }
+        const hasConflict = candidates.some(cand => {
+          const allCandSessions = [...getSessionsArray(cand), ...getExtraSessionsArray(cand), ...(Array.isArray(cand.driving_sessions) ? cand.driving_sessions : []), ...getDrivingExtraArray(cand)];
+          return allCandSessions.some(s => String(s?.date || "").trim() === date && normalizeSlotTime(s?.time || "") === cleanTime);
+        });
+        const perfConflict = licenseHolders.some(h => (Array.isArray(h?.extra_slots) ? h.extra_slots : []).some(s => String(s?.date || "").trim() === date && normalizeSlotTime(s?.time || "") === cleanTime));
+        const batchConflict = newEntries.some(s => s.date === date && normalizeSlotTime(s.time) === cleanTime);
+        if (hasConflict || perfConflict || batchConflict) { showRedBanner(t.slotBookedMsg); return; }
+        newEntries.push({ id: `${Date.now()}_${i + 1}`, date, time, hours: 1, paid, isExtra: true });
+      }
+      const extraList = getExtraSessionsArray(c);
+      extraList.push(...newEntries);
+      c.extraSessions = extraList;
+      if (!(await persistCandidateSchedule(c))) return;
+      document.getElementById("extraHoursInput").value = "1";
+      document.getElementById("extraPaidSelect").value = "no";
+      renderExtraHourRows(); syncSessHoursInput(c); render(); renderSchedule();
+    }
+    async function updateFee(id, value) {
+      const t = getDict();
+      const uid = await resolveActiveUserId();
+      if (uid === null) return;
+      const c = candidates.find(x => String(x.id) === String(id));
+      if (!c) return;
+      const paidBool = value === "نعم";
+      const { error } = await db.from(CANDIDATES_TABLE).update({ creneau_exam_fee_paid: paidBool }).eq("id", Number(id)).eq("user_id", uid);
+      if (error) { showRedBanner(t.dbError + error.message); return; }
+      c.creneau_exam_fee_paid = paidBool;
+    }
+
+    async function updateCreneauStatus(id, value) {
+      const t = getDict();
+      const uid = await resolveActiveUserId();
+      if (uid === null) return;
+      const c = candidates.find(x => String(x.id) === String(id));
+      if (!c) return;
+      const statusVal = value.trim() ? value.trim() : null;
+      const { error } = await db.from(CANDIDATES_TABLE).update({ creneau_exam_status: statusVal }).eq("id", Number(id)).eq("user_id", uid);
+      if (error) { showRedBanner(t.dbError + error.message); return; }
+      c.creneau_exam_status = statusVal;
+    }
+
+    async function moveToCirculation(id) {
+      try {
+        const t = getDict();
+        const uid = await resolveActiveUserId();
+        if (uid === null) return;
+        const c = candidates.find(x => String(x.id) === String(id));
+        if (!c) return;
+        const age = getCandidateAge(c);
+        if (age !== null && !Number.isNaN(age) && age < 18) { showRedBanner(`${t.ageAlertPrefix} ${c.full_name || c.name || ""} ${t.ageAlertSuffix}`); return; }
+        const feeSelect = document.querySelector(`select[onchange*="updateFee('${id}')"]`);
+        const statusSelect = document.querySelector(`select[onchange*="updateCreneauStatus('${id}')"]`);
+        const currentStatus = statusSelect ? String(statusSelect.value || "").trim() : String(c.creneau_exam_status || "").trim();
+        const currentFee = feeSelect ? String(feeSelect.value || "").trim() : (c.creneau_exam_fee_paid === true ? "نعم" : "لا");
+        if (currentStatus !== "ناجح" || currentFee !== "نعم") { showRedBanner(t.moveNeedPassAndFee); return; }
+        const { error } = await db.from(CANDIDATES_TABLE).update({ stage: "circulation", creneau_exam_status: "ناجح", creneau_exam_fee_paid: true }).eq("id", Number(id)).eq("user_id", uid);
+        if (error) { showRedBanner(t.dbError + error.message); return; }
+        candidates = candidates.filter(x => String(x.id) !== String(id));
+        if (String(activeCandidateId) === String(id)) closeSchedule();
+        render();
+        showSuccessToast(t.moveSuccessToast);
+      } catch (err) { console.error("moveToCirculation error:", err); }
+    }
+
+    async function deleteCandidate(id) {
+      const t = getDict();
+      const uid = await resolveActiveUserId();
+      if (uid === null) return;
+      const confirmed = await showConfirmModal(t.confirmDel);
+      if (!confirmed) return;
+      const { error } = await db.from(CANDIDATES_TABLE).delete().eq("id", id).eq("user_id", uid);
+      if (error) { showRedBanner(t.deleteDbError); return; }
+      candidates = candidates.filter(x => String(x.id) !== String(id));
+      if (String(activeCandidateId) === String(id)) closeSchedule();
+      render();
+    }
+
+    function cancelSessionEdit() {
+      const t = getDict();
+      document.getElementById("editSessionId").value = ""; document.getElementById("sessTime").value = "";
+      const editSel = document.getElementById("editExtraPaidSelect");
+      if (editSel) { editSel.style.display = "none"; editSel.value = "no"; }
+      const addBtn = document.getElementById("addSessBtn"); const cancelBtn = document.getElementById("cancelSessEditBtn");
+      if (addBtn) addBtn.textContent = t.addSessBtn; if (cancelBtn) cancelBtn.style.display = "none";
+      renderCreneauCalendar();
+      renderMainSlots();
+    }
+
+    function editSession(sessionId, isExtraItem = false) {
+      const c = candidates.find(x => String(x.id) === String(activeCandidateId));
+      if (!c) return;
+      const target = (isExtraItem ? getExtraSessionsArray(c) : getSessionsArray(c)).find(s => String(s.id) === String(sessionId));
+      if (!target) return;
+      const t = getDict(); const form = document.getElementById("schedAddForm");
+      const dateInput = document.getElementById("sessDate"); const timeInput = document.getElementById("sessTime");
+      const editSel = document.getElementById("editExtraPaidSelect");
+      const addBtn = document.getElementById("addSessBtn"); const cancelBtn = document.getElementById("cancelSessEditBtn");
+      if (form) form.classList.remove("locked");
+      if (dateInput) { dateInput.disabled = false; dateInput.value = target.date || ""; }
+      if (timeInput) { timeInput.disabled = false; timeInput.value = target.time || ""; timeInput.focus(); }
+      if (editSel) {
+        if (isExtraItem) { editSel.style.display = "inline-block"; editSel.value = target.paid === true ? "yes" : "no"; }
+        else { editSel.style.display = "none"; editSel.value = "no"; }
+      }
+      document.getElementById("editSessionId").value = `${isExtraItem ? "extra:" : "reg:"}${target.id}`;
+      if (addBtn) { addBtn.disabled = false; addBtn.textContent = t.updateSessBtn; }
+      if (cancelBtn) cancelBtn.style.display = "inline-block";
+      onSessDateChange();
+    }
+
+    function openSchedule(id) { activeCandidateId = id; cancelSessionEdit(); document.getElementById("schedulePanel").classList.add("open"); renderSchedule(); }
+    function closeSchedule() { cancelSessionEdit(); activeCandidateId = null; document.getElementById("schedulePanel").classList.remove("open"); document.getElementById("extraBox").style.display = "none"; }
+
+    function setSessionFormLocked(locked) {
+      const isEditing = Boolean(document.getElementById("editSessionId")?.value);
+      const shouldLock = Boolean(locked) && !isEditing;
+      const form = document.getElementById("schedAddForm"); const dateInput = document.getElementById("sessDate");
+      const timeInput = document.getElementById("sessTime"); const addBtn = document.getElementById("addSessBtn");
+      if (form) form.classList.toggle("locked", shouldLock);
+      if (dateInput) dateInput.disabled = shouldLock; if (timeInput) timeInput.disabled = shouldLock; if (addBtn) addBtn.disabled = shouldLock;
+    }
+
+    async function addSession(e) {
+      e.preventDefault();
+      const c = candidates.find(x => String(x.id) === String(activeCandidateId));
+      if (!c) return;
+      const t = getDict(); const editRaw = document.getElementById("editSessionId")?.value || "";
+      const date = document.getElementById("sessDate").value; const time = document.getElementById("sessTime").value.trim();
+      const cleanDate = String(date || "").trim(); const cleanTime = normalizeSlotTime(time);
+
+      if (editRaw) {
+        const [kind, targetId] = editRaw.split(":");
+        const hasConflict = candidates.some(cand => {
+          const allCandSessions = [...getSessionsArray(cand), ...getExtraSessionsArray(cand), ...(Array.isArray(cand.driving_sessions) ? cand.driving_sessions : []), ...getDrivingExtraArray(cand)];
+          return allCandSessions.some(s => !(String(cand.id) === String(c.id) && String(s?.id) === String(targetId)) && String(s?.date || "").trim() === cleanDate && normalizeSlotTime(s?.time || "") === cleanTime);
+        });
+        const perfConflict = licenseHolders.some(h => (Array.isArray(h?.extra_slots) ? h.extra_slots : []).some(s => String(s?.date || "").trim() === cleanDate && normalizeSlotTime(s?.time || "") === cleanTime));
+        if (hasConflict || perfConflict) { showRedBanner(t.slotBookedMsg); return; }
+        const editPaidVal = document.getElementById("editExtraPaidSelect")?.value === "yes";
+        if (kind === "extra") c.extraSessions = getExtraSessionsArray(c).map(s => String(s.id) === String(targetId) ? { ...s, date, time, paid: editPaidVal } : s);
+        else c.sessions = getSessionsArray(c).map(s => String(s.id) === String(targetId) ? { ...s, date, time } : s);
+        if (!(await persistCandidateSchedule(c))) return;
+        cancelSessionEdit(); syncSessHoursInput(c); render(); renderSchedule(); return;
+      }
+
+      if (getUsedHours(c) >= TOTAL_HOURS) { setSessionFormLocked(true); showRedBanner(t.limitReachedBlock); return; }
+      const hasConflict = candidates.some(cand => {
+        const allCandSessions = [...getSessionsArray(cand), ...getExtraSessionsArray(cand), ...(Array.isArray(cand.driving_sessions) ? cand.driving_sessions : []), ...getDrivingExtraArray(cand)];
+        return allCandSessions.some(s => String(s?.date || "").trim() === cleanDate && normalizeSlotTime(s?.time || "") === cleanTime);
+      });
+      const perfConflict = licenseHolders.some(h => (Array.isArray(h?.extra_slots) ? h.extra_slots : []).some(s => String(s?.date || "").trim() === cleanDate && normalizeSlotTime(s?.time || "") === cleanTime));
+      if (hasConflict || perfConflict) { showRedBanner(t.slotBookedMsg); return; }
+
+      const sessionsList = getSessionsArray(c);
+      sessionsList.push({ id: Date.now().toString(), date, time, hours: 1 });
+      c.sessions = sessionsList;
+      if (!(await persistCandidateSchedule(c))) return;
+      document.getElementById("sessTime").value = ""; syncSessHoursInput(c); render(); renderSchedule();
+    }
+
+    async function deleteSession(sessionId, isExtraItem = false) {
+      const c = candidates.find(x => String(x.id) === String(activeCandidateId));
+      if (!c) return;
+      if ((document.getElementById("editSessionId")?.value || "") === `${isExtraItem ? "extra:" : "reg:"}${sessionId}`) cancelSessionEdit();
+      if (isExtraItem) c.extraSessions = getExtraSessionsArray(c).filter(s => String(s.id) !== String(sessionId));
+      else c.sessions = getSessionsArray(c).filter(s => String(s.id) !== String(sessionId));
+      if (!(await persistCandidateSchedule(c))) return;
+      syncSessHoursInput(c); render(); renderSchedule();
+    }
+
+    function renderSchedule() {
+      const c = candidates.find(x => String(x.id) === String(activeCandidateId));
+      if (!c) return;
+      const t = getDict(); const used = getUsedHours(c); const isLimitReached = used >= TOTAL_HOURS;
+      const sessions = [...getSessionsArray(c).map(s => ({ ...s, _isExtra: false })), ...getExtraSessionsArray(c).map(s => ({ ...s, _isExtra: true }))];
+      syncSessHoursInput(c); setSessionFormLocked(isLimitReached);
+      document.getElementById("schedTitle").textContent = t.schedTitle(c.full_name || "");
+      const unpaid = getUnpaidExtraSummary(c);
+      const summaryEl = document.getElementById("unpaidSummaryBox");
+      if (summaryEl) {
+        const txt = t.unpaidBadge(unpaid.creneauUnpaid, unpaid.drivingUnpaid, t.unit);
+        summaryEl.textContent = txt;
+        summaryEl.style.display = txt ? "block" : "none";
+      }
+      const alert20 = document.getElementById("time20Alert"); const text20 = document.getElementById("time20Text");
+      if (alert20 && text20) { text20.textContent = isLimitReached ? t.time20Msg() : ""; alert20.style.display = isLimitReached ? "block" : "none"; }
+      renderCreneauCalendar();
+      renderMainSlots();
+      const tbody = document.getElementById("schedBody");
+      document.getElementById("schedEmpty").style.display = sessions.length ? "none" : "block";
+      tbody.innerHTML = "";
+      sessions.forEach((s, idx) => {
+        const hrsVal = Number(s.hours) > 0 ? Number(s.hours) : 1;
+        const isExtraRow = Boolean(s._isExtra);
+        const paidCell = isExtraRow ? (s.paid === true ? t.yes : t.no) : "—";
+        tbody.innerHTML += `<tr><td>${idx + 1}</td><td>${s.date || "-"}</td><td>${s.time || ""}</td><td>${hrsVal} ${t.unit}</td><td>${paidCell}</td><td class="no-print"><button type="button" class="btn-del" onclick="deleteSession('${s.id}', ${isExtraRow})">${t.delBtn}</button><button type="button" class="btn-edit" onclick="editSession('${s.id}', ${isExtraRow})">${t.editBtn}</button></td></tr>`;
+      });
+    }
+
+    function render() {
+      applyThemeAndLang();
+      const t = getDict();
+      const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+      const ageFilter = document.getElementById("ageFilterSelect")?.value || "all";
+      const creneauAll = candidates.filter(c => c.stage === "creneau");
+      const turned18List = creneauAll.filter(isTransitionedTo18);
+
+      const btnTurned18 = document.getElementById("btnTurned18");
+      if (btnTurned18) btnTurned18.textContent = t.turned18Btn(turned18List.length);
+
+      const list = creneauAll.filter(c => {
+        const matchesQuery = (c.full_name || "").toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q);
+        if (!matchesQuery) return false;
+        if (ageFilter === "all") return true;
+        const age = getCandidateAge(c);
+        if (age === null || Number.isNaN(age)) return false;
+        return ageFilter === "18plus" ? age >= 18 : age < 18;
+      });
+
+      const tbody = document.getElementById("body");
+      document.getElementById("emptyMsg").style.display = list.length ? "none" : "block";
+      tbody.innerHTML = "";
+      list.forEach((c, i) => {
+        const feeVal = c.creneau_exam_fee_paid === true ? "نعم" : "لا";
+        const creneauVal = c.creneau_exam_status || "";
+        const used = getUsedHours(c); const rem = Math.max(0, TOTAL_HOURS - used);
+        const unpaid = getUnpaidExtraSummary(c);
+        const unpaidText = t.unpaidPill(unpaid.totalUnpaid, t.unit);
+        const unpaidHtml = unpaidText ? `<div class="unpaid-pill">${unpaidText}</div>` : "";
+        const age = getCandidateAge(c);
+        const isAdult = age !== null && !Number.isNaN(age) && age >= 18;
+        const transitioned = isTransitionedTo18(c);
+        const ageBadgeHtml = age === null || Number.isNaN(age)
+          ? ""
+          : isAdult
+            ? (transitioned
+              ? `<span class="age-badge ok transitioned"><i class="age-dot"></i>&lt;18 → 18+</span>`
+              : `<span class="age-badge ok"><i class="age-dot"></i>18+</span>`)
+            : `<span class="age-badge under"><i class="age-dot"></i>&lt;18</span>`;
+        tbody.innerHTML += `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${c.full_name}</strong>${ageBadgeHtml}</td>
+            <td>${c.phone || "-"}</td>
+            <td>${c.category}</td>
+            <td>
+              <span class="hours-pill">${t.hoursCell(used, TOTAL_HOURS, rem, t.unit)}</span>
+              ${unpaidHtml}
+            </td>
+            <td><select onchange="updateFee('${c.id}', this.value)"><option value="لا" ${feeVal === "لا" ? "selected" : ""}>${t.no}</option><option value="نعم" ${feeVal === "نعم" ? "selected" : ""}>${t.yes}</option></select></td>
+            <td><select onchange="updateCreneauStatus('${c.id}', this.value)"><option value="" ${creneauVal === "" ? "selected" : ""}> </option><option value="ناجح" ${creneauVal === "ناجح" ? "selected" : ""}>${t.pass}</option><option value="راسب" ${creneauVal === "راسب" ? "selected" : ""}>${t.fail}</option></select></td>
+            <td><div class="actions"><button type="button" class="btn-sched" onclick="openSchedule('${c.id}')">${t.schedBtn}</button><button type="button" class="btn-next" onclick="moveToCirculation('${c.id}')">${t.nextBtn}</button><button type="button" class="btn-del" onclick="deleteCandidate('${c.id}')">${t.delBtn}</button></div></td>
+          </tr>
+        `;
+      });
+      if (activeCandidateId) renderSchedule();
+    }
+
+    window.addEventListener("storage", function (e) { if (e.key === LANG_KEY || e.key === THEME_KEY) render(); });
+    window.addEventListener("pageshow", function () { fetchCandidates(); });
+    window.addEventListener("focus", function () { fetchCandidates(); });
+    fetchCandidates();
+  </script>
+</body>
+</html>

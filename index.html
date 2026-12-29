@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="guard.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدرسة تعليم السياقة</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --card: rgba(255, 255, 255, 0.58);
+      --menu-bg: rgba(255, 255, 255, 0.96);
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --accent: #0f766e;
+      --text: #111827;
+      --muted: #374151;
+      --border: rgba(255, 255, 255, 0.5);
+      --success-bg: rgba(220, 252, 231, 0.92);
+      --success-text: #166534;
+      --warn-bg: rgba(254, 243, 199, 0.92);
+      --warn-text: #92400e;
+      --th-bg: rgba(241, 245, 249, 0.8);
+      --td-bg: rgba(255, 255, 255, 0.45);
+      --input-bg: rgba(255, 255, 255, 0.84);
+      --nav-bg: rgba(255, 255, 255, 0.72);
+    }
+    body.dark-theme {
+      --card: rgba(15, 23, 42, 0.78);
+      --menu-bg: rgba(15, 23, 42, 0.97);
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #14b8a6;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --border: rgba(148, 163, 184, 0.28);
+      --success-bg: rgba(20, 83, 45, 0.9);
+      --success-text: #bbf7d0;
+      --warn-bg: rgba(120, 53, 15, 0.9);
+      --warn-text: #fde68a;
+      --th-bg: rgba(30, 41, 59, 0.9);
+      --td-bg: rgba(15, 23, 42, 0.55);
+      --input-bg: rgba(30, 41, 59, 0.9);
+      --nav-bg: rgba(30, 41, 59, 0.82);
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      color: var(--text);
+      padding: 20px;
+      min-height: 100vh;
+      position: relative;
+      background-color: #1e293b;
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.15), rgba(15, 23, 42, 0.24)),
+        url("car.jpg");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+    }
+
+    .container { max-width: 1250px; margin: 0 auto; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 500;
+    }
+
+    .settings-wrap { position: relative; }
+
+    .settings-btn {
+      background: rgba(15, 23, 42, 0.82);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(6px);
+    }
+
+    .settings-btn:hover { background: #1e3a8a; }
+    .settings-menu {
+      display: none;
+      position: fixed;
+      top: 58px;
+      inset-inline-start: 20px;
+      inset-inline-end: auto;
+      width: min(330px, calc(100vw - 40px));
+      max-height: calc(100vh - 80px);
+      overflow-y: auto;
+      background: var(--menu-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      z-index: 9999;
+    }
+    .settings-menu.open { display: block; }
+
+    .schedule-btn {
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(6px);
+    }
+    .schedule-btn:hover { background: var(--accent); }
+    .schedule-btn.blink {
+      animation: schedulePulse 1.15s infinite;
+      border-color: #fde047;
+    }
+    @keyframes schedulePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.85); background: #b45309; }
+      50% { box-shadow: 0 0 0 9px rgba(250, 204, 21, 0); background: #d97706; }
+    }
+    .schedule-count {
+      background: #ef4444;
+      color: #fff;
+      font-size: 11.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .menu-item-btn {
+      width: 100%;
+      justify-content: space-between;
+      background: var(--nav-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .menu-item-btn:hover { border-color: var(--primary); }
+
+    .sub-panel {
+      display: none;
+      background: var(--td-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .sub-panel.open { display: block; }
+
+    .sub-panel ul { margin: 0; padding-inline-start: 18px; }
+
+    .menu-section-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 8px 0 6px;
+    }
+
+    .lang-btns, .theme-btns { display: flex; gap: 6px; margin-bottom: 8px; }
+    .lang-btn, .theme-btn {
+      flex: 1;
+      justify-content: center;
+      padding: 8px 6px;
+      font-size: 12px;
+      background: var(--nav-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .lang-btn.active, .theme-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .menu-divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 10px 0;
+    }
+
+    .logout-btn {
+      width: 100%;
+      justify-content: center;
+      background: rgba(254, 226, 226, 0.92);
+      color: #991b1b;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .logout-btn:hover { background: #fecaca; }
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.72) 0%, rgba(2, 132, 199, 0.68) 100%);
+      color: #ffffff;
+      padding: 18px 24px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .hero-banner h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    .hero-banner p { margin: 0; font-size: 13.5px; color: #f0f9ff; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(4px);
+    }
+
+    .stat-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value { font-size: 20px; font-weight: 800; color: var(--primary); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(4px);
+    }
+    .card h2 { margin: 0 0 14px; font-size: 17px; color: var(--primary); font-weight: 800; }
+    .form-rows { display: flex; flex-direction: column; gap: 14px; }
+    .row-top {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .row-bottom {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 1100px) { .row-bottom { grid-template-columns: repeat(3, minmax(150px, 1fr)); } }
+    @media (max-width: 1000px) { .row-top { grid-template-columns: repeat(2, minmax(160px, 1fr)); } }
+    @media (max-width: 900px) { .row-bottom { grid-template-columns: repeat(2, minmax(160px, 1fr)); } }
+    @media (max-width: 700px) { .row-top, .row-bottom { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 13px; font-weight: 700; color: var(--text); }
+
+    .doc-row { display: flex; gap: 8px; }
+    .doc-row select { flex: 1; min-width: 90px; }
+    .doc-row input { flex: 1.4; min-width: 110px; }
+
+    .phone-group {
+      display: flex;
+      align-items: stretch;
+      direction: ltr;
+    }
+    .phone-prefix {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+      background: var(--th-bg);
+      color: var(--primary);
+      border: 1px solid rgba(148, 163, 184, 0.75);
+      border-right: none;
+      border-radius: 9px 0 0 9px;
+      font-size: 13.5px;
+      font-weight: 800;
+      user-select: none;
+    }
+    .phone-group input {
+      border-radius: 0 9px 9px 0;
+      text-align: left;
+      direction: ltr;
+    }
+
+    input, select {
+      padding: 9px 11px;
+      border: 1px solid rgba(148, 163, 184, 0.75);
+      border-radius: 9px;
+      font-size: 14px;
+      background: var(--input-bg);
+      color: var(--text);
+      width: 100%;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+    .age-alert {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: rgba(254, 226, 226, 0.95);
+      border: 1px solid #ef4444;
+      color: #991b1b;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .form-actions { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+    button, a.nav-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: 0.15s;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-danger-outline { background: rgba(254, 226, 226, 0.9); color: #991b1b; }
+    .btn-danger-outline:hover { background: #fecaca; }
+
+    .btn-edit { background: rgba(219, 234, 254, 0.94); color: #1e40af; padding: 5px 9px; font-size: 12px; }
+    .btn-del { background: rgba(254, 226, 226, 0.94); color: #991b1b; padding: 5px 9px; font-size: 12px; }
+
+    .actions { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
+    .exam-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .nav-btn {
+      background: var(--nav-bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      backdrop-filter: blur(4px);
+    }
+    .nav-btn:hover { border-color: var(--primary); }
+    .count {
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .toolbar input { min-width: 220px; flex: 1; max-width: 340px; }
+    .toolbar select { width: auto; min-width: 150px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+      text-align: right;
+      white-space: nowrap;
+    }
+    html[dir="ltr"] th, html[dir="ltr"] td { text-align: left; }
+    th { background: var(--th-bg); font-weight: 700; color: var(--text); }
+    td { background: var(--td-bg); font-weight: 500; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .b-ok { background: var(--success-bg); color: var(--success-text); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .b-done { background: rgba(219, 234, 254, 0.92); color: #1e40af; cursor: default; }
+
+    .empty { text-align: center; padding: 28px; color: var(--muted); font-size: 14px; font-weight: 600; }
+    .schedule-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 10002;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .schedule-modal-backdrop.open { display: flex; }
+    .schedule-modal-box {
+      width: min(980px, 100%);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--menu-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.4);
+    }
+    .schedule-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .schedule-modal-head h3 { margin: 0; font-size: 18px; color: var(--primary); }
+    .schedule-close-btn {
+      background: var(--nav-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .schedule-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .schedule-tab-btn {
+      background: var(--nav-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .schedule-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .schedule-tab-count {
+      background: rgba(15, 23, 42, 0.18);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+    }
+    .schedule-tab-btn.active .schedule-tab-count {
+      background: rgba(255, 255, 255, 0.25);
+    }
+    .schedule-panel {
+      display: none;
+      background: var(--td-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .schedule-panel.active { display: block; }
+
+    .slot-check-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 2px solid #dc2626;
+      background: rgba(254, 226, 226, 0.95);
+      color: #dc2626;
+      transition: 0.15s ease;
+    }
+    .slot-check-btn.done {
+      border-color: #16a34a;
+      background: rgba(220, 252, 231, 0.95);
+      color: #15803d;
+      cursor: default;
+    }
+    .slot-row-done td { opacity: 0.78; }
+
+    .custom-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .custom-modal-backdrop.open { display: flex; }
+    .custom-modal-box {
+      width: min(400px, 100%);
+      background: var(--menu-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+    .custom-modal-title {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .custom-modal-msg {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .custom-modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .custom-modal-actions button {
+      min-width: 105px;
+      justify-content: center;
+    }
+    .btn-modal-cancel {
+      background: var(--nav-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-modal-confirm {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    .btn-modal-confirm:hover { background: #b91c1c; }
+
+    .custom-toast {
+      position: fixed;
+      bottom: 22px;
+      inset-inline-start: 50%;
+      transform: translateX(50%) translateY(20px);
+      background: var(--menu-bg);
+      color: var(--text);
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      z-index: 10001;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.22s ease;
+    }
+    html[dir="ltr"] .custom-toast {
+      transform: translateX(-50%) translateY(20px);
+    }
+    .custom-toast.show {
+      opacity: 1;
+      transform: translateX(50%) translateY(0);
+    }
+    html[dir="ltr"] .custom-toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    .custom-toast.error {
+      border-color: #ef4444;
+      color: #dc2626;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div class="settings-wrap" id="settingsWrap">
+        <button type="button" class="settings-btn" id="settingsBtn" onclick="toggleSettingsMenu()">
+          <span>⚙️</span>
+          <span id="txtSettings">الإعدادات</span>
+        </button>
+
+        <div class="settings-menu" id="settingsMenu">
+          <button type="button" class="menu-item-btn" onclick="toggleSubPanel('docsPanel')">
+            <span id="txtMenuDocs">الملف المطلوب للتسجيل</span>
+            <span>▾</span>
+          </button>
+          <div class="sub-panel" id="docsPanel">
+            <ul>
+              <li id="docItem1">شهادة الميلاد</li>
+              <li id="docItem2">بطاقة إقامة</li>
+              <li id="docItem3">7 صور شمسية</li>
+              <li id="docItem4">نسخة من بطاقة التعريف الوطنية</li>
+              <li id="docItem5">شهادة طبية</li>
+            </ul>
+          </div>
+          
+          <button type="button" class="menu-item-btn" id="btnExtraHoursPage" onclick="goToPerfectionnement()">
+            <span id="MenuExtraHours">حاملو الرخصة (شراء ساعات)</span>
+            <span>←</span>
+          </button>
+
+          <div class="menu-section-title" id="txtMenuLang">اللغة</div>
+          <div class="lang-btns">
+            <button type="button" class="lang-btn active" id="langAr" onclick="setLanguage('ar')">العربية</button>
+            <button type="button" class="lang-btn" id="langFr" onclick="setLanguage('fr')">Français</button>
+            <button type="button" class="lang-btn" id="langEn" onclick="setLanguage('en')">English</button>
+          </div>
+
+          <div class="menu-section-title" id="txtMenuTheme">المظهر</div>
+          <div class="theme-btns">
+            <button type="button" class="theme-btn active" id="themeLight" onclick="setThemeMode('light')">عادي</button>
+            <button type="button" class="theme-btn" id="themeDark" onclick="setThemeMode('dark')">داكن</button>
+          </div>
+
+          <hr class="menu-divider" />
+
+          <button type="button" class="logout-btn" id="logoutBtn" onclick="logout()">
+            <span>تسجيل الخروج</span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="schedule-btn" id="todayScheduleBtn" onclick="openTodayScheduleModal()">
+        <span>📅</span>
+        <span id="txtTodaySchedule">مترشحو اليوم</span>
+        <span class="schedule-count" id="todayScheduleCount">0</span>
+      </button>
+    </div>
+
+    <header class="hero-banner">
+      <h1 id="txtHeroTitle">مدرسة تعليم السياقة</h1>
+      <p id="txtHeroSub">متابعة المترشحين، الامتحانات، الحصص التدريبية</p>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label" id="statTotalLabel">إجمالي المترشحين</div>
+        <div class="stat-value" id="statTotalValue">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" id="statIncompleteLabel">ملفات ناقصة</div>
+        <div class="stat-value" id="statIncompleteValue">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" id="statPaidLabel">المبالغ المدفوعة</div>
+        <div class="stat-value" id="statPaidValue">0 دج</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" id="statDueLabel">المبالغ الباقية</div>
+        <div class="stat-value" id="statDueValue">0 دج</div>
+      </div>
+    </section>
+    <section class="card">
+      <h2 id="formTitle">إضافة مترشح جديد</h2>
+      <form id="candidateForm" onsubmit="saveCandidate(event)">
+        <input type="hidden" id="editId" />
+        <div class="form-rows">
+          <div class="row-top">
+            <div class="field">
+              <label id="lblFullName">الاسم واللقب *</label>
+              <input type="text" id="fullName" required placeholder="الاسم واللقب" />
+            </div>
+
+            <div class="field">
+              <label id="lblBirthDate">تاريخ الميلاد *</label>
+              <input type="date" id="birthDate" required onchange="checkCandidateAge()" />
+            </div>
+
+            <div class="field">
+              <label id="lblPhone">رقم الهاتف *</label>
+              <div class="phone-group">
+                <span class="phone-prefix">+213</span>
+                <input type="tel" id="phone" inputmode="numeric" pattern="[0-9]*" maxlength="10" required placeholder="5 / 6 / 7..." oninput="sanitizePhoneInput(this)" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label id="lblDocStatus">حالة الملف</label>
+              <div class="doc-row">
+                <select id="docStatus">
+                  <option value="كامل">كامل</option>
+                  <option value="ناقص">ناقص</option>
+                </select>
+                <input type="text" id="notes" placeholder="ملاحظة" />
+              </div>
+            </div>
+          </div>
+
+          <div class="row-bottom">
+            <div class="field">
+              <label id="lblCategory">الصنف</label>
+              <select id="category" required onchange="onCategoryChange()">
+                <option value="B">صنف B (سيارة)</option>
+                <option value="A">صنف A (دراجة)</option>
+                <option value="C">صنف C (شاحنة)</option>
+              </select>
+            </div>
+
+            <div class="field" id="totalFeeField" style="display:none;">
+              <label id="lblTotalFee">المبلغ الكلي (دج) *</label>
+              <input type="number" id="totalFee" min="0" step="100" placeholder="أدخل المبلغ الكلي" oninput="autoCalcDue()" onchange="autoCalcDue()" />
+            </div>
+
+            <div class="field">
+              <label id="lblRegDate">تاريخ التسجيل *</label>
+              <input type="date" id="regDate" required />
+            </div>
+
+            <div class="field">
+              <label id="lblPaid">المبلغ المدفوع (دج) *</label>
+              <input type="number" id="paidAmount" min="0" step="100" value="0" required oninput="autoCalcDue()" onchange="autoCalcDue()" />
+            </div>
+
+            <div class="field">
+              <label id="lblDue">المبلغ الباقي (دج)</label>
+              <input type="number" id="dueAmount" min="0" step="100" value="0" required readonly tabindex="-1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="age-alert" id="ageAlert"></div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" id="submitBtn">حفظ</button>
+          <button type="button" class="btn-danger-outline" id="clearAllBtn" onclick="clearAllCandidates()">حذف الكل</button>
+          <button type="button" class="btn-modal-cancel" id="cancelEditBtn" style="display:none;" onclick="resetForm()">إلغاء</button>
+        </div>
+      </form>
+      <div class="exam-nav">
+        <a class="nav-btn" href="code.html">
+          <span id="navCode">1. مترشحو امتحان الكود</span>
+          <span class="count" id="countCode">0</span>
+        </a>
+        <a class="nav-btn" href="creneau.html">
+          <span id="navCreneau">2. مترشحو امتحان الكرينو</span>
+          <span class="count" id="countCreneau">0</span>
+        </a>
+        <a class="nav-btn" href="circulation.html">
+          <span id="navDriving">3. مترشحو السياقة</span>
+          <span class="count" id="countDriving">0</span>
+        </a>
+        <a class="nav-btn" href="archive.html">
+          <span id="navArchive">4. الأرشيف</span>
+          <span class="count" id="countArchive">0</span>
+        </a>
+      </div>
+    </section>
+    <section class="card">
+      <h2 id="txtListTitle">قائمة المترشحين</h2>
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="ابحث بالاسم أو رقم الهاتف..." oninput="renderTable()" />
+
+        <select id="categoryFilter" onchange="renderTable()">
+          <option value="ALL">كل الأصناف</option>
+          <option value="B">صنف B</option>
+          <option value="A">صنف A</option>
+          <option value="C">صنف C</option>
+        </select>
+
+        <select id="docFilter" onchange="renderTable()">
+          <option value="ALL">كل الملفات</option>
+          <option value="كامل">ملف كامل</option>
+          <option value="ناقص">ملف ناقص</option>
+        </select>
+
+        <select id="paymentFilter" onchange="renderTable()">
+          <option value="ALL">كل حالات الدفع</option>
+          <option value="remaining">المبالغ الباقية</option>
+          <option value="paid_full">المبالغ المدفوعة</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th id="thName">الاسم واللقب</th>
+              <th id="thBirth">تاريخ الميلاد</th>
+              <th id="thPhone">رقم الهاتف</th>
+              <th id="thDoc">حالة الملف</th>
+              <th id="thCat">الصنف</th>
+              <th id="thReg">تاريخ التسجيل</th>
+              <th id="thPaid">المبلغ المدفوع</th>
+              <th id="thDue">المبلغ الباقي</th>
+              <th id="thStatus">الوضعية</th>
+              <th id="thActions">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div class="empty" id="emptyMsg" style="display:none;">لا توجد ملفات مسجلة حالياً.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="schedule-modal-backdrop" id="scheduleModalBackdrop" onclick="handleScheduleBackdropClick(event)">
+    <div class="schedule-modal-box">
+      <div class="schedule-modal-head">
+        <h3><span id="txtScheduleModalTitle">مترشحو اليوم</span> (<span id="scheduleTodayDate"></span>)</h3>
+        <button type="button" class="schedule-close-btn" onclick="closeTodayScheduleModal()">✕</button>
+      </div>
+
+      <div class="schedule-tabs" role="tablist">
+        <button type="button" class="schedule-tab-btn active" id="tabCreneauBtn" onclick="switchScheduleTab('creneau')">
+          <span id="txtScheduleCreneauTitle">مترشحو الكرينو</span>
+          <span class="schedule-tab-count" id="tabCreneauCount">0</span>
+        </button>
+        <button type="button" class="schedule-tab-btn" id="tabDrivingBtn" onclick="switchScheduleTab('driving')">
+          <span id="txtScheduleDrivingTitle">مترشحو السياقة</span>
+          <span class="schedule-tab-count" id="tabDrivingCount">0</span>
+        </button>
+        <button type="button" class="schedule-tab-btn" id="tabHoldersBtn" onclick="switchScheduleTab('holders')">
+          <span id="txtScheduleHoldersTitle">حاملو الرخصة (شراء ساعات)</span>
+          <span class="schedule-tab-count" id="tabHoldersCount">0</span>
+        </button>
+      </div>
+
+      <div class="schedule-panel active" id="panelCreneau">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="thSchedCreneauName">الاسم واللقب</th>
+                <th id="thSchedCreneauPhone">رقم الهاتف</th>
+                <th id="thSchedCreneauTime">الساعة</th>
+                <th id="thSchedCreneauAction">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="todayCreneauBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="schedule-panel" id="panelDriving">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="thSchedDrivingName">الاسم واللقب</th>
+                <th id="thSchedDrivingPhone">رقم الهاتف</th>
+                <th id="thSchedDrivingTime">الساعة</th>
+                <th id="thSchedDrivingAction">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="todayDrivingBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="schedule-panel" id="panelHolders">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="thSchedHolderName">الاسم واللقب</th>
+                <th id="thSchedHolderPhone">رقم الهاتف</th>
+                <th id="thSchedHolderTime">الساعة</th>
+                <th id="thSchedHolderAction">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="todayHoldersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="custom-modal-backdrop" id="customModalBackdrop">
+    <div class="custom-modal-box">
+      <h3 class="custom-modal-title" id="customModalTitle">تأكيد العملية</h3>
+      <p class="custom-modal-msg" id="customModalMsg"></p>
+      <div class="custom-modal-actions">
+        <button type="button" class="btn-modal-cancel" id="customModalCancelBtn">إلغاء</button>
+        <button type="button" class="btn-modal-confirm" id="customModalConfirmBtn">تأكيد</button>
+      </div>
+    </div>
+  </div>
+  <div class="custom-toast" id="customToast"></div>
+<script>
+    const SUPABASE_URL = "https://pbzjncigwdbdkmhxkhnc.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_w7RuiIx11c1mBi4L2-87Ew_RRpDyYib";
+    const db =
+      window.__supabaseClient ||
+      window.db ||
+      (window.__supabaseClient = window.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY));
+
+    const LANG_KEY = "auto_ecole_lang_v1";
+    const THEME_KEY = "auto_ecole_theme_v1";
+    const DONE_SLOTS_KEY = "auto_ecole_done_today_slots_v1";
+
+    let candidates = [];
+    let licenseHoldersToday = [];
+    let archivedLicenseHoldersCount = 0;
+    let activeScheduleTab = "creneau";
+    let currentLang = localStorage.getItem(LANG_KEY) || "ar";
+    let currentTheme = localStorage.getItem(THEME_KEY) || "light";
+    let isSaving = false;
+    let originalPaidAmount = 0;
+
+    const translations = {
+      ar: {
+        dir: "rtl", lang: "ar", currency: "دج", settings: "الإعدادات",
+        todaySchedule: "مترشحو اليوم", scheduleCreneauTitle: "مترشحو الكرينو",
+        scheduleDrivingTitle: "مترشحو السياقة", scheduleHoldersTitle: "حاملو الرخصة (شراء ساعات)",
+        scheduleTime: "الساعة", scheduleEmpty: "لا توجد مواعيد اليوم", thAction: "إجراء",
+        menuDocs: "الملف المطلوب للتسجيل", docItem1: "شهادة الميلاد", docItem2: "بطاقة إقامة",
+        docItem3: "7 صور شمسية", docItem4: "نسخة من بطاقة التعريف الوطنية", docItem5: "شهادة طبية",
+        MenuExtraHours: "حاملو الرخصة (شراء ساعات)",
+        menuLang: "اللغة", menuTheme: "المظهر / الثيم", themeLight: "عادي", themeDark: "داكن",
+        logout: "تسجيل الخروج", heroTitle: "مدرسة تعليم السياقة",
+        heroSub: "متابعة المترشحين، الامتحانات، الحصص التدريبية",
+        statTotal: "إجمالي المترشحين", statIncomplete: "ملفات ناقصة",
+        statPaid: "المبالغ المدفوعة", statDue: "المبالغ الباقية",
+        formAdd: "إضافة مترشح جديد", formEdit: "تعديل بيانات المترشح",
+        saveBtn: "حفظ", updateBtn: "تحديث", deleteAllBtn: "حذف الكل", cancelEditBtn: "إلغاء",
+        lblFullName: "الاسم واللقب *", phFullName: "الاسم واللقب",
+        lblBirthDate: "تاريخ الميلاد *", lblPhone: "رقم الهاتف", phPhone: "5 / 6 / 7...",
+        lblDocStatus: "حالة الملف", phNotes: "ملاحظة", docFull: "كامل", docIncomplete: "ناقص",
+        lblCategory: "الصنف", catB: "صنف B (سيارة)", catA: "صنف A (دراجة)", catC: "صنف C (شاحنة)",
+        filterCatB: "صنف B", filterCatA: "صنف A", filterCatC: "صنف C",
+        lblRegDate: "تاريخ التسجيل", lblTotalFee: "المبلغ الكلي (دج) *", phTotalFee: "أدخل المبلغ الكلي",
+        lblPaid: "المبلغ المدفوع (دج)", lblDue: "المبلغ الباقي (دج)",
+        navCode: "1. مترشحو امتحان الكود", navCreneau: "2. مترشحو امتحان الكرينو",
+        navDriving: "3. مترشحو السياقة", navArchive: "4. الأرشيف",
+        listTitle: "قائمة المترشحين", searchPlaceholder: "ابحث بالاسم أو رقم الهاتف...",
+        filterAllCats: "كل الأصناف", filterAllDocs: "كل الملفات",
+        filterFull: "ملف كامل", filterIncomplete: "ملف ناقص",
+        filterAllPayments: "كل حالات الدفع", filterRemaining: "المبالغ الباقية", filterPaidFull: "المبالغ المدفوعة",
+        thName: "الاسم واللقب", thBirth: "تاريخ الميلاد", thPhone: "رقم الهاتف",
+        thDoc: "حالة الملف", thCat: "الصنف", thReg: "تاريخ التسجيل",
+        thPaid: "المبلغ المدفوع", thDue: "المبلغ الباقي", thStatus: "الوضعية", thActions: "إجراءات",
+        statusDone: "أتمّ السياقة", statusInProgress: "قيد التكوين",
+        btnEdit: "تعديل", btnDel: "حذف", emptyMsg: "لا توجد ملفات مسجلة حالياً.",
+        ageUnder17: "عمر المترشح أقل من 17 سنة، لا يمكن تسجيله.",
+        paidLessThanPrev: "لا يمكن إدخال مبلغ مدفوع أقل من المبلغ السابق: ",
+        paidGreaterThanTotal: "المبلغ المدفوع لا يمكن أن يتجاوز المبلغ الكلي: ",
+        modalTitle: "تأكيد العملية", modalConfirm: "تأكيد", modalCancel: "إلغاء",
+        savedSuccess: "تم الحفظ بنجاح", updatedSuccess: "تم تعديل البيانات بنجاح",
+        deletedSuccess: "تم الحذف بنجاح",
+        confirmDelOne: "هل أنتِ متأكدة من حذف هذا المترشح؟",
+        confirmDelAll: "هل أنتِ متأكدة من حذف جميع المترشحين؟",
+        dbError: "حدث خطأ أثناء الاتصال بقاعدة البيانات: "
+      },
+      fr: {
+        dir: "ltr", lang: "fr", currency: "DA", settings: "Paramètres",
+        todaySchedule: "Candidats du jour", scheduleCreneauTitle: "Candidats Créneau",
+        scheduleDrivingTitle: "Candidats Conduite", scheduleHoldersTitle: "Titulaires du permis (heures supp.)",
+        scheduleTime: "Heure", scheduleEmpty: "Aucun rendez-vous aujourd'hui", thAction: "Action",
+        menuDocs: "Dossier requis pour l'inscription", docItem1: "Extrait de naissance",
+        docItem2: "Certificat de résidence", docItem3: "7 photos d'identité",
+        docItem4: "Copie de la carte d'identité nationale", docItem5: "Certificat médical",
+        MenuExtraHours: "Titulaires du permis (heures supp.)",
+        menuLang: "Langue", menuTheme: "Apparence / Thème", themeLight: "Clair", themeDark: "Sombre",
+        logout: "Déconnexion", heroTitle: "Auto-École",
+        heroSub: "Suivi des candidats, examens et séances d'entraînement",
+        statTotal: "Total des candidats", statIncomplete: "Dossiers incomplets",
+        statPaid: "Montants payés", statDue: "Montants restants",
+        formAdd: "Ajouter un nouveau candidat", formEdit: "Modifier les informations du candidat",
+        saveBtn: "Enregistrer", updateBtn: "Mettre à jour", deleteAllBtn: "Tout supprimer", cancelEditBtn: "Annuler",
+        lblFullName: "Nom et prénom *", phFullName: "Nom et prénom",
+        lblBirthDate: "Date de naissance *", lblPhone: "Numéro de téléphone", phPhone: "5 / 6 / 7...",
+        lblDocStatus: "État du dossier", phNotes: "Remarque", docFull: "Complet", docIncomplete: "Incomplet",
+        lblCategory: "Catégorie", catB: "Catégorie B (Voiture)", catA: "Catégorie A (Moto)", catC: "Catégorie C (Camion)",
+        filterCatB: "Catégorie B", filterCatA: "Catégorie A", filterCatC: "Catégorie C",
+        lblRegDate: "Date d'inscription", lblTotalFee: "Montant total (DA) *", phTotalFee: "Saisir le montant total",
+        lblPaid: "Montant payé (DA)", lblDue: "Montant restant (DA)",
+        navCode: "1. Candidats examen Code", navCreneau: "2. Candidats examen Créneau",
+        navDriving: "3. Candidats Conduite", navArchive: "4. Archives",
+        listTitle: "Liste des candidats", searchPlaceholder: "Rechercher par nom ou téléphone...",
+        filterAllCats: "Toutes les catégories", filterAllDocs: "Tous les dossiers",
+        filterFull: "Dossier complet", filterIncomplete: "Dossier incomplet",
+        filterAllPayments: "Tous les paiements", filterRemaining: "Reste à payer", filterPaidFull: "Payé en totalité",
+        thName: "Nom et prénom", thBirth: "Date de naissance", thPhone: "Téléphone",
+        thDoc: "État du dossier", thCat: "Catégorie", thReg: "Date d'inscription",
+        thPaid: "Montant payé", thDue: "Montant restant", thStatus: "Statut", thActions: "Actions",
+        statusDone: "Conduite terminée", statusInProgress: "En formation",
+        btnEdit: "Modifier", btnDel: "Supprimer", emptyMsg: "Aucun dossier enregistré pour le moment.",
+        ageUnder17: "Le candidat a moins de 17 ans, l'inscription est impossible.",
+        paidLessThanPrev: "Le montant payé ne peut pas être inférieur au montant précédent : ",
+        paidGreaterThanTotal: "Le montant payé ne peut pas dépasser le montant total : ",
+        modalTitle: "Confirmation", modalConfirm: "Confirmer", modalCancel: "Annuler",
+        savedSuccess: "Enregistré avec succès", updatedSuccess: "Mis à jour avec succès",
+        deletedSuccess: "Supprimé avec succès",
+        confirmDelOne: "Voulez-vous vraiment supprimer ce candidat ?",
+        confirmDelAll: "Voulez-vous vraiment supprimer tous les candidats ?",
+        dbError: "Erreur de base de données : "
+      },
+      en: {
+        dir: "ltr", lang: "en", currency: "DZD", settings: "Settings",
+        todaySchedule: "Today's candidates", scheduleCreneauTitle: "Maneuver candidates",
+        scheduleDrivingTitle: "Driving candidates", scheduleHoldersTitle: "License Holders (Extra Hours)",
+        scheduleTime: "Time", scheduleEmpty: "No appointments today", thAction: "Action",
+        menuDocs: "Required registration file", docItem1: "Birth certificate",
+        docItem2: "Proof of residence", docItem3: "7 passport photos",
+        docItem4: "Copy of national ID card", docItem5: "Medical certificate",
+        MenuExtraHours: "License Holders (Extra Hours)",
+        menuLang: "Language", menuTheme: "Appearance / Theme", themeLight: "Light", themeDark: "Dark",
+        logout: "Log out", heroTitle: "Driving School",
+        heroSub: "Track candidates, exams, and training sessions",
+        statTotal: "Total candidates", statIncomplete: "Incomplete files",
+        statPaid: "Paid amounts", statDue: "Remaining amounts",
+        formAdd: "Add new candidate", formEdit: "Edit candidate details",
+        saveBtn: "Save", updateBtn: "Update", deleteAllBtn: "Delete all", cancelEditBtn: "Cancel",
+        lblFullName: "Full name *", phFullName: "Full name",
+        lblBirthDate: "Date of birth *", lblPhone: "Phone number", phPhone: "5 / 6 / 7...",
+        lblDocStatus: "File status", phNotes: "Note", docFull: "Complete", docIncomplete: "Incomplete",
+        lblCategory: "Category", catB: "Category B (Car)", catA: "Category A (Motorcycle)", catC: "Category C (Truck)",
+        filterCatB: "Category B", filterCatA: "Category A", filterCatC: "Category C",
+        lblRegDate: "Registration date", lblTotalFee: "Total fee (DZD) *", phTotalFee: "Enter total fee",
+        lblPaid: "Paid amount (DZD)", lblDue: "Remaining amount (DZD)",
+        navCode: "1. Code exam candidates", navCreneau: "2. Maneuver exam candidates",
+        navDriving: "3. Driving candidates", navArchive: "4. Archive",
+        listTitle: "Candidates list", searchPlaceholder: "Search by name or phone...",
+        filterAllCats: "All categories", filterAllDocs: "All files",
+        filterFull: "Complete file", filterIncomplete: "Incomplete file",
+        filterAllPayments: "All payment states", filterRemaining: "Remaining balance", filterPaidFull: "Paid in full",
+        thName: "Full name", thBirth: "Date of birth", thPhone: "Phone",
+        thDoc: "File status", thCat: "Category", thReg: "Registration date",
+        thPaid: "Paid amount", thDue: "Remaining amount", thStatus: "Status", thActions: "Actions",
+        statusDone: "Driving completed", statusInProgress: "In training",
+        btnEdit: "Edit", btnDel: "Delete", emptyMsg: "No files registered at the moment.",
+        ageUnder17: "Candidate is under 17 years old and cannot be registered.",
+        paidLessThanPrev: "Paid amount cannot be less than the previous amount: ",
+        paidGreaterThanTotal: "Paid amount cannot exceed the total fee: ",
+        modalTitle: "Confirmation", modalConfirm: "Confirm", modalCancel: "Cancel",
+        savedSuccess: "Saved successfully", updatedSuccess: "Updated successfully",
+        deletedSuccess: "Deleted successfully",
+        confirmDelOne: "Are you sure you want to delete this candidate?",
+        confirmDelAll: "Are you sure you want to delete all candidates?",
+        dbError: "Database error: "
+      }
+    };
+    function showToast(message, isError = false) {
+      const toast = document.getElementById("customToast");
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.toggle("error", Boolean(isError));
+      toast.classList.add("show");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3000);
+    }
+
+    function showConfirmModal(message) {
+      const t = translations[currentLang] || translations.ar;
+      const backdrop = document.getElementById("customModalBackdrop");
+      const titleEl = document.getElementById("customModalTitle");
+      const msgEl = document.getElementById("customModalMsg");
+      const cancelBtn = document.getElementById("customModalCancelBtn");
+      const confirmBtn = document.getElementById("customModalConfirmBtn");
+
+      titleEl.textContent = t.modalTitle;
+      msgEl.textContent = message;
+      cancelBtn.textContent = t.modalCancel;
+      confirmBtn.textContent = t.modalConfirm;
+      backdrop.classList.add("open");
+
+      return new Promise((resolve) => {
+        const cleanup = (result) => {
+          backdrop.classList.remove("open");
+          cancelBtn.onclick = null;
+          confirmBtn.onclick = null;
+          backdrop.onclick = null;
+          resolve(result);
+        };
+        cancelBtn.onclick = () => cleanup(false);
+        confirmBtn.onclick = () => cleanup(true);
+        backdrop.onclick = (e) => {
+          if (e.target === backdrop) cleanup(false);
+        };
+      });
+    }
+
+    function sanitizePhoneInput(el) {
+      el.value = el.value.replace(/\D/g, "");
+    }
+
+    function formatPhoneForSave(rawDigits) {
+      const digits = String(rawDigits || "").replace(/\D/g, "").replace(/^0+/, "");
+      return digits ? `+213${digits}` : "";
+    }
+
+    function extractPhoneDigits(storedPhone) {
+      let digits = String(storedPhone || "").replace(/\D/g, "");
+      if (digits.startsWith("213")) digits = digits.slice(3);
+      digits = digits.replace(/^0+/, "");
+      return digits;
+    }
+
+    function setTextById(id, value) {
+      const el = document.getElementById(id);
+      if (el && typeof value === "string") el.textContent = value;
+    }
+    function setPlaceholderById(id, value) {
+      const el = document.getElementById(id);
+      if (el && typeof value === "string") el.placeholder = value;
+    }
+    function toggleSettingsMenu() { document.getElementById("settingsMenu").classList.toggle("open"); }
+    function toggleSubPanel(id) { document.getElementById(id).classList.toggle("open"); }
+
+    document.addEventListener("click", function (e) {
+      const wrap = document.getElementById("settingsWrap");
+      const menu = document.getElementById("settingsMenu");
+      if (wrap && menu && !wrap.contains(e.target)) menu.classList.remove("open");
+    });
+    function setThemeMode(mode) {
+      currentTheme = mode === "dark" ? "dark" : "light";
+      localStorage.setItem(THEME_KEY, currentTheme);
+      document.body.classList.toggle("dark-theme", currentTheme === "dark");
+      document.getElementById("themeLight")?.classList.toggle("active", currentTheme === "light");
+      document.getElementById("themeDark")?.classList.toggle("active", currentTheme === "dark");
+    }
+    function setLanguage(lang) {
+      currentLang = translations[lang] ? lang : "ar";
+      localStorage.setItem(LANG_KEY, currentLang);
+      const t = translations[currentLang];
+      document.documentElement.dir = t.dir;
+      document.documentElement.lang = t.lang;
+      document.getElementById("langAr")?.classList.toggle("active", currentLang === "ar");
+      document.getElementById("langFr")?.classList.toggle("active", currentLang === "fr");
+      document.getElementById("langEn")?.classList.toggle("active", currentLang === "en");
+
+      ["txtSettings","txtTodaySchedule","txtScheduleModalTitle",
+       "txtScheduleCreneauTitle","txtScheduleDrivingTitle","txtScheduleHoldersTitle",
+       "thSchedCreneauName","thSchedCreneauPhone","thSchedCreneauTime","thSchedCreneauAction",
+       "thSchedDrivingName","thSchedDrivingPhone","thSchedDrivingTime","thSchedDrivingAction",
+       "thSchedHolderName","thSchedHolderPhone","thSchedHolderTime","thSchedHolderAction",
+       "txtMenuDocs","docItem1","docItem2","docItem3","docItem4","docItem5",
+       "txtMenuFees","feeItem1","feeItem2","txtMenuLang","txtMenuTheme","themeLight","themeDark",
+       "logoutBtn","txtHeroTitle","txtHeroSub","statTotalLabel","statIncompleteLabel",
+       "statPaidLabel","statDueLabel","clearAllBtn","lblFullName","lblBirthDate","lblPhone",
+       "lblDocStatus","lblCategory","lblRegDate","lblTotalFee","lblPaid","lblDue","navCode","navCreneau",
+       "navDriving","navArchive","txtListTitle","emptyMsg","thName","thBirth","thPhone",
+       "thDoc","thCat","thReg","thPaid","thDue","thStatus","thActions","MenuExtraHours"].forEach(id => {
+        const keyMap = {
+          txtSettings:"settings", txtTodaySchedule:"todaySchedule", txtScheduleModalTitle:"todaySchedule",
+          txtScheduleCreneauTitle:"scheduleCreneauTitle", txtScheduleDrivingTitle:"scheduleDrivingTitle",
+          txtScheduleHoldersTitle:"scheduleHoldersTitle",
+          thSchedCreneauName:"thName", thSchedCreneauPhone:"thPhone", thSchedCreneauTime:"scheduleTime", thSchedCreneauAction:"thAction",
+          thSchedDrivingName:"thName", thSchedDrivingPhone:"thPhone", thSchedDrivingTime:"scheduleTime", thSchedDrivingAction:"thAction",
+          thSchedHolderName:"thName", thSchedHolderPhone:"thPhone", thSchedHolderTime:"scheduleTime", thSchedHolderAction:"thAction",
+          txtMenuDocs:"menuDocs", docItem1:"docItem1", docItem2:"docItem2",
+          docItem3:"docItem3", docItem4:"docItem4", docItem5:"docItem5", txtMenuFees:"menuFees",
+          feeItem1:"feeItem1", feeItem2:"feeItem2", txtMenuLang:"menuLang", txtMenuTheme:"menuTheme",
+          themeLight:"themeLight", themeDark:"themeDark", logoutBtn:"logout", txtHeroTitle:"heroTitle",
+          txtHeroSub:"heroSub", statTotalLabel:"statTotal", statIncompleteLabel:"statIncomplete",
+          statPaidLabel:"statPaid", statDueLabel:"statDue", clearAllBtn:"deleteAllBtn",
+          lblFullName:"lblFullName", lblBirthDate:"lblBirthDate", lblPhone:"lblPhone",
+          lblDocStatus:"lblDocStatus", lblCategory:"lblCategory", lblRegDate:"lblRegDate",
+          lblTotalFee:"lblTotalFee", lblPaid:"lblPaid", lblDue:"lblDue", navCode:"navCode", navCreneau:"navCreneau",
+          navDriving:"navDriving", navArchive:"navArchive", txtListTitle:"listTitle",
+          emptyMsg:"emptyMsg", thName:"thName", thBirth:"thBirth", thPhone:"thPhone",
+          thDoc:"thDoc", thCat:"thCat", thReg:"thReg", thPaid:"thPaid", thDue:"thDue",
+          thStatus:"thStatus", thActions:"thActions", MenuExtraHours:"MenuExtraHours"
+        };
+        setTextById(id, t[keyMap[id]]);
+      });
+
+      const isEditing = Boolean(document.getElementById("editId")?.value);
+      setTextById("formTitle", isEditing ? t.formEdit : t.formAdd);
+      setTextById("submitBtn", isEditing ? t.updateBtn : t.saveBtn);
+      setTextById("cancelEditBtn", t.cancelEditBtn);
+      const clearBtn = document.getElementById("clearAllBtn");
+      const cancelBtn = document.getElementById("cancelEditBtn");
+      if (clearBtn) clearBtn.style.display = isEditing ? "none" : "inline-flex";
+      if (cancelBtn) cancelBtn.style.display = isEditing ? "inline-flex" : "none";
+
+      setPlaceholderById("fullName", t.phFullName);
+      setPlaceholderById("phone", t.phPhone);
+      setPlaceholderById("notes", t.phNotes);
+      setPlaceholderById("totalFee", t.phTotalFee);
+      setPlaceholderById("searchInput", t.searchPlaceholder);
+      const docSel = document.getElementById("docStatus");
+      if (docSel && docSel.options.length >= 2) {
+        docSel.options[0].textContent = t.docFull;
+        docSel.options[1].textContent = t.docIncomplete;
+      }
+      const catSel = document.getElementById("category");
+      if (catSel && catSel.options.length >= 3) {
+        catSel.options[0].textContent = t.catB;
+        catSel.options[1].textContent = t.catA;
+        catSel.options[2].textContent = t.catC;
+      }
+      const catFilter = document.getElementById("categoryFilter");
+      if (catFilter && catFilter.options.length >= 4) {
+        catFilter.options[0].textContent = t.filterAllCats;
+        catFilter.options[1].textContent = t.filterCatB;
+        catFilter.options[2].textContent = t.filterCatA;
+        catFilter.options[3].textContent = t.filterCatC;
+      }
+      const docFilter = document.getElementById("docFilter");
+      if (docFilter && docFilter.options.length >= 3) {
+        docFilter.options[0].textContent = t.filterAllDocs;
+        docFilter.options[1].textContent = t.filterFull;
+        docFilter.options[2].textContent = t.filterIncomplete;
+      }
+      const payFilter = document.getElementById("paymentFilter");
+      if (payFilter && payFilter.options.length >= 3) {
+        payFilter.options[0].textContent = t.filterAllPayments;
+        payFilter.options[1].textContent = t.filterRemaining;
+        payFilter.options[2].textContent = t.filterPaidFull;
+      }
+
+      checkCandidateAge();
+      if (document.getElementById("scheduleModalBackdrop")?.classList.contains("open")) {
+        renderAllScheduleTabs();
+      }
+      renderTable();
+    }
+    function logout() {
+      localStorage.removeItem("auto_ecole_logged_in");
+      localStorage.removeItem("auto_ecole_account_v1");
+      localStorage.removeItem("auto_ecole_account");
+      window.currentUser = null;
+      window.location.replace("login.html");
+    }
+    function onCategoryChange() {
+      const cat = document.getElementById("category")?.value || "";
+      const feeWrap = document.getElementById("totalFeeField");
+      if (feeWrap) {
+        feeWrap.style.display = cat ? "flex" : "none";
+      }
+      autoCalcDue();
+    }
+
+    function autoCalcDue() {
+      const feeInput = document.getElementById("totalFee");
+      const paidInput = document.getElementById("paidAmount");
+      const dueInput = document.getElementById("dueAmount");
+      if (!paidInput || !dueInput) return;
+
+      const totalFee = Math.max(0, Number(feeInput?.value) || 0);
+      const paid = Math.max(0, Number(paidInput.value) || 0);
+      if (totalFee > 0) {
+        paidInput.max = String(totalFee);
+      } else {
+        paidInput.removeAttribute("max");
+      }
+      dueInput.value = Math.max(0, totalFee - paid);
+    }
+
+    function calcAge(birthStr) {
+      if (!birthStr) return null;
+      const b = new Date(birthStr);
+      if (isNaN(b.getTime())) return null;
+      const now = new Date();
+      let age = now.getFullYear() - b.getFullYear();
+      const m = now.getMonth() - b.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < b.getDate())) age--;
+      return age;
+    }
+
+    function checkCandidateAge() {
+      const t = translations[currentLang] || translations.ar;
+      const alertBox = document.getElementById("ageAlert");
+      const age = calcAge(document.getElementById("birthDate").value);
+      if (age !== null && age < 17) {
+        alertBox.style.display = "block";
+        alertBox.textContent = t.ageUnder17;
+        return true;
+      }
+      alertBox.style.display = "none";
+      alertBox.textContent = "";
+      return false;
+    }
+
+    function normalizeUserId(val) {
+      if (val === null || val === undefined) return null;
+      const num = Number(val);
+      return Number.isInteger(num) && num > 0 ? num : null;
+    }
+
+    async function resolveActiveUserId() {
+      const fromGuard = normalizeUserId(window.currentUser?.id);
+      if (fromGuard !== null) return fromGuard;
+
+      try {
+        const raw = localStorage.getItem("auto_ecole_account_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const fromStorage = normalizeUserId(parsed?.id);
+          if (fromStorage !== null) return fromStorage;
+        }
+      } catch (_) {}
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const uidFromUrl = normalizeUserId(params.get("uid") || params.get("user_id") || params.get("id"));
+        if (uidFromUrl !== null) {
+          const { data, error } = await db
+            .from("school_users")
+            .select("id")
+            .eq("id", uidFromUrl)
+            .limit(1);
+          if (!error && Array.isArray(data) && data.length > 0) {
+            return normalizeUserId(data[0].id);
+          }
+        }
+      } catch (_) {}
+
+      return null;
+    }
+
+    async function fetchLicenseHoldersForSchedule() {
+      const activeUserId = await resolveActiveUserId();
+      if (activeUserId === null) {
+        licenseHoldersToday = [];
+        archivedLicenseHoldersCount = 0;
+        updateTodayScheduleIndicator();
+        updateCounts();
+        return;
+      }
+      const { data, error } = await db
+        .from("license_holders")
+        .select("*")
+        .eq("user_id", activeUserId);
+      licenseHoldersToday = !error && Array.isArray(data) ? data : [];
+
+      const { count, error: countErr } = await db
+        .from("license_holders")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", activeUserId)
+        .eq("is_archived", true);
+
+      if (!countErr && typeof count === "number") {
+        archivedLicenseHoldersCount = count;
+      } else {
+        archivedLicenseHoldersCount = licenseHoldersToday.filter(h => h && h.is_archived === true).length;
+      }
+
+      updateTodayScheduleIndicator();
+      updateCounts();
+    }
+
+    async function fetchCandidates() {
+      const t = translations[currentLang] || translations.ar;
+      const activeUserId = await resolveActiveUserId();
+      if (activeUserId === null) {
+        candidates = [];
+        archivedLicenseHoldersCount = 0;
+        renderTable();
+        return;
+      }
+
+      const { data, error } = await db
+        .from("candidates")
+        .select("*")
+        .eq("user_id", activeUserId)
+        .order("id", { ascending: false });
+
+      if (error) { showToast(t.dbError + error.message, true); return; }
+      candidates = Array.isArray(data) ? data : [];
+      renderTable();
+      fetchLicenseHoldersForSchedule();
+    }
+
+    async function saveCandidate(e) {
+      e.preventDefault();
+      if (isSaving) return;
+      const t = translations[currentLang] || translations.ar;
+      const activeUserId = await resolveActiveUserId();
+      if (activeUserId === null) {
+        showToast("تعذر تحديد الحساب الحالي، يرجى إعادة تسجيل الدخول.", true);
+        return;
+      }
+
+      const birthDate = document.getElementById("birthDate").value;
+      const age = calcAge(birthDate);
+      if (age !== null && age < 17) {
+        checkCandidateAge();
+        showToast(t.ageUnder17, true);
+        return;
+      }
+
+      const editId = document.getElementById("editId").value;
+      const totalFeeInput = document.getElementById("totalFee");
+      const totalFeeVal = Math.max(0, Number(totalFeeInput?.value) || 0);
+      const paidInput = document.getElementById("paidAmount");
+      const paidVal = Math.max(0, Number(paidInput.value) || 0);
+      const minAllowedPaid = editId
+        ? Math.max(Number(originalPaidAmount) || 0, Number(paidInput.dataset.minPaid) || 0)
+        : 0;
+
+      if (editId && paidVal < minAllowedPaid) {
+        showToast(`${t.paidLessThanPrev}${minAllowedPaid.toLocaleString()} ${t.currency}`, true);
+        paidInput.value = minAllowedPaid;
+        autoCalcDue();
+        return;
+      }
+
+      if (totalFeeVal > 0 && paidVal > totalFeeVal) {
+        showToast(`${t.paidGreaterThanTotal}${totalFeeVal.toLocaleString()} ${t.currency}`, true);
+        paidInput.value = totalFeeVal;
+        autoCalcDue();
+        return;
+      }
+
+      autoCalcDue();
+      const dueVal = Math.max(0, Number(document.getElementById("dueAmount").value) || 0);
+
+      const payload = {
+        full_name: document.getElementById("fullName").value.trim(),
+        birth_date: birthDate,
+        phone: formatPhoneForSave(document.getElementById("phone").value),
+        doc_status: document.getElementById("docStatus").value,
+        notes: document.getElementById("notes").value.trim(),
+        category: document.getElementById("category").value,
+        registration_date: document.getElementById("regDate").value,
+        total_fee: totalFeeVal,
+        paid_amount: paidVal,
+        remaining_amount: dueVal
+      };
+      if (!editId) {
+        payload.stage = "code";
+        payload.user_id = activeUserId;
+      }
+
+      const submitBtn = document.getElementById("submitBtn");
+      isSaving = true;
+      submitBtn.disabled = true;
+      try {
+        const res = editId
+          ? await db.from("candidates").update(payload).eq("id", Number(editId)).eq("user_id", activeUserId).select().single()
+          : await db.from("candidates").insert([payload]).select().single();
+        if (res.error) { showToast(t.dbError + res.error.message, true); return; }
+
+        if (editId) {
+          const idx = candidates.findIndex(item => String(item.id) === String(editId));
+          if (idx !== -1) {
+            candidates[idx] = { ...candidates[idx], ...payload, ...(res.data || {}) };
+          }
+        } else if (res.data) {
+          candidates.unshift(res.data);
+        }
+
+        resetForm();
+        renderTable();
+        showToast(editId ? t.updatedSuccess : t.savedSuccess);
+        await fetchCandidates();
+      } finally {
+        isSaving = false;
+        submitBtn.disabled = false;
+      }
+    }
+    function resetForm() {
+      document.getElementById("candidateForm").reset();
+      document.getElementById("editId").value = "";
+      const feeInput = document.getElementById("totalFee");
+      if (feeInput) feeInput.value = "";
+      const paidInput = document.getElementById("paidAmount");
+      paidInput.value = 0;
+      paidInput.min = 0;
+      paidInput.removeAttribute("max");
+      paidInput.dataset.minPaid = "0";
+      originalPaidAmount = 0;
+      document.getElementById("dueAmount").value = 0;
+      document.getElementById("ageAlert").style.display = "none";
+      onCategoryChange();
+      setLanguage(currentLang);
+    }
+    function editCandidate(id) {
+      const c = candidates.find(item => String(item.id) === String(id));
+      if (!c) return;
+      document.getElementById("editId").value = c.id;
+      document.getElementById("fullName").value = c.full_name || "";
+      document.getElementById("birthDate").value = c.birth_date || "";
+      document.getElementById("phone").value = extractPhoneDigits(c.phone);
+      document.getElementById("docStatus").value = c.doc_status || "كامل";
+      document.getElementById("notes").value = c.notes || "";
+      document.getElementById("category").value = c.category || "B";
+      document.getElementById("regDate").value = c.registration_date || "";
+
+      const paidVal = Number(c.paid_amount) || 0;
+      const savedTotalFee = c.total_fee !== null && c.total_fee !== undefined && c.total_fee !== ""
+        ? Number(c.total_fee) || 0
+        : paidVal + (Number(c.remaining_amount) || 0);
+      const feeInput = document.getElementById("totalFee");
+      if (feeInput) feeInput.value = savedTotalFee || "";
+
+      originalPaidAmount = paidVal;
+      const paidInput = document.getElementById("paidAmount");
+      paidInput.value = paidVal;
+      paidInput.min = paidVal;
+      if (savedTotalFee > 0) {
+        paidInput.max = String(savedTotalFee);
+      } else {
+        paidInput.removeAttribute("max");
+      }
+      paidInput.dataset.minPaid = String(paidVal);
+      document.getElementById("dueAmount").value = c.remaining_amount ?? Math.max(0, savedTotalFee - paidVal);
+
+      onCategoryChange();
+      setLanguage(currentLang);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    async function deleteCandidate(id) {
+      const t = translations[currentLang] || translations.ar;
+      const activeUserId = await resolveActiveUserId();
+      if (activeUserId === null) return;
+      const confirmed = await showConfirmModal(t.confirmDelOne);
+      if (!confirmed) return;
+      const { error } = await db.from("candidates").delete().eq("id", Number(id)).eq("user_id", activeUserId);
+      if (error) { showToast(t.dbError + error.message, true); return; }
+      candidates = candidates.filter(item => String(item.id) !== String(id));
+      renderTable();
+      showToast(t.deletedSuccess);
+      await fetchCandidates();
+    }
+
+    async function clearAllCandidates() {
+      const t = translations[currentLang] || translations.ar;
+      if (!candidates.length) return;
+      const activeUserId = await resolveActiveUserId();
+      if (activeUserId === null) return;
+      const confirmed = await showConfirmModal(t.confirmDelAll);
+      if (!confirmed) return;
+      const { error } = await db.from("candidates").delete().eq("user_id", activeUserId);
+      if (error) { showToast(t.dbError + error.message, true); return; }
+      candidates = [];
+      renderTable();
+      showToast(t.deletedSuccess);
+      await fetchCandidates();
+    }
+
+    async function toggleDoc(id) {
+      const t = translations[currentLang] || translations.ar;
+      const activeUserId = await resolveActiveUserId();
+      if (activeUserId === null) return;
+      const c = candidates.find(item => String(item.id) === String(id));
+      if (!c) return;
+      const nextDoc = (c.doc_status || "كامل") === "كامل" ? "ناقص" : "كامل";
+      const { error } = await db.from("candidates").update({ doc_status: nextDoc }).eq("id", Number(id)).eq("user_id", activeUserId);
+      if (error) { showToast(t.dbError + error.message, true); return; }
+      c.doc_status = nextDoc;
+      renderTable();
+      await fetchCandidates();
+    }
+    function updateCounts() {
+      const t = translations[currentLang] || translations.ar;
+      const cur = t.currency;
+      const total = candidates.length;
+      
+      const incomplete = candidates.filter(c => (c.doc_status || "كامل") === "ناقص").length;
+      const totalPaid = candidates.reduce((sum, c) => sum + (Number(c.paid_amount) || 0), 0);
+      const totalDue = candidates.reduce((sum, c) => sum + (Number(c.remaining_amount) || 0), 0);
+
+      setTextById("statTotalValue", String(total));
+      setTextById("statIncompleteValue", String(incomplete));
+      setTextById("statPaidValue", `${totalPaid.toLocaleString()} ${cur}`);
+      setTextById("statDueValue", `${totalDue.toLocaleString()} ${cur}`);
+
+      setTextById("countCode", String(candidates.filter(c => c.stage === "code" && c.code_exam_status !== "ناجح").length));
+      setTextById("countCreneau", String(candidates.filter(c => c.stage === "creneau").length));
+      setTextById("countDriving", String(candidates.filter(c => c.stage === "circulation").length));
+
+      const candidatesArchiveCount = candidates.filter(
+        c => String(c.stage || "").trim().toLowerCase() === "archive"
+      ).length;
+      setTextById("countArchive", String(candidatesArchiveCount + (Number(archivedLicenseHoldersCount) || 0)));
+    }
+
+    function getTodayIsoDate() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function normalizeScheduleDate(raw) {
+      if (!raw) return "";
+      const s = String(raw).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      return s.slice(0, 10);
+    }
+
+    function parseSessionsList(raw) {
+      if (Array.isArray(raw)) return raw;
+      if (typeof raw === "string") {
+        try { const p = JSON.parse(raw); return Array.isArray(p) ? p : []; } catch (_) {}
+      }
+      return [];
+    }
+
+    function getDoneTodaySlotsSet() {
+      const todayIso = getTodayIsoDate();
+      try {
+        const raw = localStorage.getItem(DONE_SLOTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && parsed.date === todayIso && Array.isArray(parsed.ids)) {
+          return new Set(parsed.ids);
+        }
+      } catch (_) {}
+      return new Set();
+    }
+
+    function saveDoneTodaySlotsSet(setObj) {
+      try {
+        localStorage.setItem(
+          DONE_SLOTS_KEY,
+          JSON.stringify({ date: getTodayIsoDate(), ids: Array.from(setObj) })
+        );
+      } catch (_) {}
+    }
+
+    function buildSlotUiKey(sourceTable, recordId, fieldKey, slotIndex, dt, time) {
+      return `${sourceTable}|${recordId}|${fieldKey}|${slotIndex}|${dt}|${time}`;
+    }
+
+    function collectTodaySlots(record, keys, todayIso, sourceTable) {
+      const rows = [];
+      const doneSet = getDoneTodaySlotsSet();
+
+      for (const key of keys) {
+        const raw = record?.[key];
+        const list = parseSessionsList(raw);
+        if (list.length) {
+          list.forEach((s, idx) => {
+            if (typeof s === "string") {
+              const dt = normalizeScheduleDate(s);
+              if (dt === todayIso) {
+                const uiKey = buildSlotUiKey(sourceTable, record.id, key, idx, dt, "-");
+                rows.push({
+                  uiKey,
+                  done: doneSet.has(uiKey),
+                  full_name: record.full_name || "-",
+                  phone: record.phone || "-",
+                  time: "-"
+                });
+              }
+              return;
+            }
+
+            const dt = normalizeScheduleDate(
+              s?.date || s?.session_date || s?.day || s?.slot_date
+            );
+            if (dt === todayIso) {
+              const timeVal = s?.time || s?.hour || s?.slot || s?.start_time || "-";
+              const uiKey = buildSlotUiKey(sourceTable, record.id, key, idx, dt, timeVal);
+              rows.push({
+                uiKey,
+                done: doneSet.has(uiKey),
+                full_name: record.full_name || "-",
+                phone: record.phone || "-",
+                time: timeVal
+              });
+            }
+          });
+        } else if (typeof raw === "string" && normalizeScheduleDate(raw) === todayIso) {
+          const uiKey = buildSlotUiKey(sourceTable, record.id, key, 0, todayIso, "-");
+          rows.push({
+            uiKey,
+            done: doneSet.has(uiKey),
+            full_name: record.full_name || "-",
+            phone: record.phone || "-",
+            time: "-"
+          });
+        }
+      }
+      return rows;
+    }
+
+    function getTodayScheduleData() {
+      const todayIso = getTodayIsoDate();
+      const creneauRows = [];
+      const drivingRows = [];
+      const holderRows = [];
+
+      for (const c of candidates) {
+        if (String(c?.stage || "").toLowerCase() === "archive") continue;
+        creneauRows.push(...collectTodaySlots(c, ["sessions", "extraSessions", "extra_sessions"], todayIso, "candidates"));
+        drivingRows.push(...collectTodaySlots(c, ["driving_sessions", "driving_extra_sessions", "drivingExtraSessions"], todayIso, "candidates"));
+      }
+
+      for (const h of licenseHoldersToday) {
+        holderRows.push(...collectTodaySlots(h, ["sessions_schedule", "extra_slots"], todayIso, "license_holders"));
+      }
+
+      return { todayIso, creneauRows, drivingRows, holderRows };
+    }
+
+    function updateTodayScheduleIndicator() {
+      const { creneauRows, drivingRows, holderRows } = getTodayScheduleData();
+      const cRem = creneauRows.filter(r => !r.done).length;
+      const dRem = drivingRows.filter(r => !r.done).length;
+      const hRem = holderRows.filter(r => !r.done).length;
+      const total = cRem + dRem + hRem;
+
+      setTextById("tabCreneauCount", String(cRem));
+      setTextById("tabDrivingCount", String(dRem));
+      setTextById("tabHoldersCount", String(hRem));
+
+      const countEl = document.getElementById("todayScheduleCount");
+      const btn = document.getElementById("todayScheduleBtn");
+      if (countEl) countEl.textContent = String(total);
+      if (btn) btn.classList.toggle("blink", total > 0);
+    }
+
+    function switchScheduleTab(tabKey) {
+      activeScheduleTab = ["creneau", "driving", "holders"].includes(tabKey) ? tabKey : "creneau";
+      document.getElementById("tabCreneauBtn")?.classList.toggle("active", activeScheduleTab === "creneau");
+      document.getElementById("tabDrivingBtn")?.classList.toggle("active", activeScheduleTab === "driving");
+      document.getElementById("tabHoldersBtn")?.classList.toggle("active", activeScheduleTab === "holders");
+
+      document.getElementById("panelCreneau")?.classList.toggle("active", activeScheduleTab === "creneau");
+      document.getElementById("panelDriving")?.classList.toggle("active", activeScheduleTab === "driving");
+      document.getElementById("panelHolders")?.classList.toggle("active", activeScheduleTab === "holders");
+    }
+
+    function renderScheduleBody(tbodyId, rows) {
+      const t = translations[currentLang] || translations.ar;
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">${t.scheduleEmpty}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr class="${r.done ? "slot-row-done" : ""}">
+          <td><strong>${r.full_name}</strong></td>
+          <td dir="ltr">${r.phone}</td>
+          <td dir="ltr">${r.time}</td>
+          <td style="text-align:center;">
+            <button
+              type="button"
+              class="slot-check-btn ${r.done ? "done" : ""}"
+              onclick="toggleScheduleSlotDone('${tbodyId}', ${i})"
+              aria-label="done"
+            >✓</button>
+          </td>
+        </tr>
+      `).join("");
+      tbody._rows = rows;
+    }
+
+    function renderAllScheduleTabs() {
+      const { todayIso, creneauRows, drivingRows, holderRows } = getTodayScheduleData();
+      const dateEl = document.getElementById("scheduleTodayDate");
+      if (dateEl) dateEl.textContent = todayIso;
+      renderScheduleBody("todayCreneauBody", creneauRows);
+      renderScheduleBody("todayDrivingBody", drivingRows);
+      renderScheduleBody("todayHoldersBody", holderRows);
+      updateTodayScheduleIndicator();
+    }
+
+    function toggleScheduleSlotDone(tbodyId, rowIndex) {
+      const tbody = document.getElementById(tbodyId);
+      const row = tbody?._rows?.[rowIndex];
+      if (!row || row.done) return;
+
+      const doneSet = getDoneTodaySlotsSet();
+      doneSet.add(row.uiKey);
+      saveDoneTodaySlotsSet(doneSet);
+
+      renderAllScheduleTabs();
+    }
+
+    async function openTodayScheduleModal() {
+      await fetchLicenseHoldersForSchedule();
+      switchScheduleTab(activeScheduleTab);
+      renderAllScheduleTabs();
+      document.getElementById("scheduleModalBackdrop")?.classList.add("open");
+    }
+
+    function closeTodayScheduleModal() {
+      document.getElementById("scheduleModalBackdrop")?.classList.remove("open");
+    }
+
+    function handleScheduleBackdropClick(e) {
+      if (e.target && e.target.id === "scheduleModalBackdrop") closeTodayScheduleModal();
+    }
+
+    function renderTable() {
+      updateCounts();
+      updateTodayScheduleIndicator();
+      const t = translations[currentLang] || translations.ar;
+      const cur = t.currency;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const catFilter = document.getElementById("categoryFilter")?.value || "ALL";
+      const docFilter = document.getElementById("docFilter")?.value || "ALL";
+      const payFilter = document.getElementById("paymentFilter")?.value || "ALL";
+      const tbody = document.getElementById("tableBody");
+      const emptyMsg = document.getElementById("emptyMsg");
+
+      const filtered = candidates.filter(c => {
+        const docVal = c.doc_status || "كامل";
+        const st = String(c.stage || "").trim().toLowerCase();
+        if (st === "archive") return false;
+        const dueVal = Math.max(0, Number(c.remaining_amount) || 0);
+        const matchesPay =
+          payFilter === "ALL" ||
+          (payFilter === "remaining" && dueVal > 0) ||
+          (payFilter === "paid_full" && dueVal <= 0);
+
+        return (
+          (c.full_name || "").toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q)
+        ) && (
+          (catFilter === "ALL" || c.category === catFilter) &&
+          (docFilter === "ALL" || docVal === docFilter) &&
+          matchesPay
+        );
+      });
+      tbody.innerHTML = "";
+      emptyMsg.style.display = filtered.length ? "none" : "block";
+
+      filtered.forEach(c => {
+        const paid = Number(c.paid_amount) || 0;
+        const due = Number(c.remaining_amount) || 0;
+        const docVal = c.doc_status || "كامل";
+        const finishedDriving = c.circulation_exam_status === "ناجح" || c.stage === "archive";
+        const statusBadge = finishedDriving
+          ? `<span class="badge b-done">${t.statusDone}</span>`
+          : `<span class="badge b-warn">${t.statusInProgress}</span>`;
+        const docLabel = docVal === "كامل" ? t.docFull : t.docIncomplete;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${c.full_name}</strong></td>
+          <td>${c.birth_date || "-"}</td>
+          <td dir="ltr">${c.phone || "-"}</td>
+          <td><span class="badge ${docVal === "كامل" ? "b-ok" : "b-warn"}" onclick="toggleDoc('${c.id}')">${docLabel}</span></td>
+          <td>${c.category}</td>
+          <td>${c.registration_date || "-"}</td>
+          <td>${paid.toLocaleString()} ${cur}</td>
+          <td><strong style="color:${due > 0 ? "#b91c1c" : "#15803d"}">${due.toLocaleString()} ${cur}</strong></td>
+          <td>${statusBadge}</td>
+          <td>
+            <div class="actions">
+              <button type="button" class="btn-edit" onclick="editCandidate('${c.id}')">${t.btnEdit}</button>
+              <button type="button" class="btn-del" onclick="deleteCandidate('${c.id}')">${t.btnDel}</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.addEventListener("pageshow", () => { fetchCandidates(); });
+    window.addEventListener("focus", () => { fetchCandidates(); });
+
+    setThemeMode(currentTheme);
+    setLanguage(currentLang);
+    onCategoryChange();
+    fetchCandidates();
+    function goToPerfectionnement() {
+      const params = new URLSearchParams(window.location.search);
+      let uid = params.get("uid") || (window.currentUser?.id != null ? String(window.currentUser.id) : "");
+
+      if (!uid) {
+        try {
+          const raw = localStorage.getItem("auto_ecole_account_v1");
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (parsed && parsed.id != null) uid = String(parsed.id);
+        } catch (_) {}
+      }
+
+      const query = uid ? `?uid=${encodeURIComponent(uid)}` : "";
+      window.location.href = `perfectionnement.html${query}`;
+    }
+  </script>
+</body>
+</html>
+
+
