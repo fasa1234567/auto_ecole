@@ -1,4 +1,6 @@
-(async function () {
+
+    
+     (async function () {
   const SUPABASE_URL = "https://pbzjncigwdbdkmhxkhnc.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_w7RuiIx11c1mBi4L2-87Ew_RRpDyYib";
   const TABLE_NAME = "school_users";
@@ -9,7 +11,7 @@
 
   if (!isLoggedIn || !rawAccount) {
     localStorage.removeItem("auto_ecole_logged_in");
-    window.location.replace("login.html");
+    window.location.replace("welcome.html");
     return;
   }
 
